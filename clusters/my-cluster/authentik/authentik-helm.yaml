@@ -42,14 +42,6 @@ spec:
       name: authentik-secrets
       valuesKey: pg_password
       targetPath: authentik.postgresql.password
-    - kind: Secret
-      name: authentik-secrets
-      valuesKey: pg_password
-      targetPath: postgresql.auth.password
-    - kind: Secret
-      name: authentik-secrets
-      valuesKey: pg_password
-      targetPath: postgresql.auth.postgresPassword
   values:
     global:
       env:
@@ -62,33 +54,16 @@ spec:
       error_reporting:
         enabled: false
         send_pii: false
+      # External PostgreSQL running on `tavern` (managed by HomeLab-Infrastructure Ansible `data` role)
       postgresql:
-        host: authentik-postgresql
-        name: authentik
-        user: authentik
+        host: "10.59.20.7"
+        name: "authentik"
+        user: "authentik"
         port: 5432
 
-    # Authentik 2025.10+ removed Redis completely — PostgreSQL handles DB, cache & sessions
+    # In-cluster PostgreSQL disabled; database + daily backups live on tavern (10.59.20.7:5432)
     postgresql:
-      enabled: true
-      auth:
-        username: authentik
-        database: authentik
-      primary:
-        # Workaround for Ubuntu/containerd stacked AppArmor profile blocking PostgreSQL internal
-        # checkpoint signals (`FATAL: could not signal for checkpoint: Permission denied`)
-        podSecurityContext:
-          appArmorProfile:
-            type: Unconfined
-        containerSecurityContext:
-          appArmorProfile:
-            type: Unconfined
-        persistence:
-          enabled: true
-          storageClass: ceph-rbd
-          accessModes:
-            - ReadWriteOnce
-          size: 10Gi
+      enabled: false
 
     server:
       replicas: 1

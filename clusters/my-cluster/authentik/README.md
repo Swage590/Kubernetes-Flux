@@ -1,6 +1,6 @@
-# Authentik on k3s (Flux CD + Traefik ForwardAuth)
+# Authentik on k3s (Flux CD + External PostgreSQL on `tavern` + Traefik ForwardAuth)
 
-Deploys **Authentik** (`>=2026.11.0`, PostgreSQL-only on `ceph-rbd`) at `https://auth.swages.net` and exposes a reusable Traefik `ForwardAuth` middleware (`default-authentik-forwardauth@kubernetescrd`) currently guarding `https://descry.swages.net/` as a proof of concept.
+Deploys **Authentik** (`>=2026.11.0`, Redis-free) at `https://auth.swages.net`, backed by external **PostgreSQL 17** on `tavern` (`10.59.20.7:5432`, managed with daily backups & automated recovery by `HomeLab-Infrastructure/Ansible/roles/data`), and exposes a reusable Traefik `ForwardAuth` middleware (`default-authentik-forwardauth@kubernetescrd`) guarding `https://descry.swages.net/`.
 
 ## 1. Prerequisites (Run on a machine with `kubectl` access to k3s)
 
