@@ -1,0 +1,115 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: authentik
+  namespace: authentik
+spec:
+  interval: 30m
+  url: https://charts.goauthentik.io
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: authentik
+  namespace: authentik
+spec:
+  interval: 10m
+  driftDetection:
+    mode: enabled
+  chart:
+    spec:
+      chart: authentik
+      version: ">=2026.11.0"
+      sourceRef:
+        kind: HelmRepository
+        name: authentik
+        namespace: authentik
+  # Secrets are injected from the pre-created `authentik-secrets` Secret in the `authentik` namespace
+  # so no credentials are ever committed to Git. See clusters/my-cluster/authentik/README.md.
+  valuesFrom:
+    - kind: Secret
+      name: authentik-secrets
+      valuesKey: secret_key
+      targetPath: authentik.secret_key
+    - kind: Secret
+      name: authentik-secrets
+      valuesKey: pg_password
+      targetPath: authentik.postgresql.password
+    - kind: Secret
+      name: authentik-secrets
+      valuesKey: pg_password
+      targetPath: postgresql.auth.password
+    - kind: Secret
+      name: authentik-secrets
+      valuesKey: pg_password
+      targetPath: postgresql.auth.postgresPassword
+  values:
+    global:
+      env:
+        # Trust Traefik & k3s pod/service CIDRs so Authentik records real client IPs
+        - name: AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS
+          value: "10.42.0.0/16,10.43.0.0/16,10.59.0.0/16"
+
+    authentik:
+      log_level: info
+      error_reporting:
+        enabled: false
+        send_pii: false
+      postgresql:
+        host: authentik-postgresql
+        name: authentik
+        user: authentik
+        port: 5432
+
+    # Authentik 2025.10+ removed Redis completely — PostgreSQL handles DB, cache & sessions
+    postgresql:
+      enabled: true
+      auth:
+        username: authentik
+        database: authentik
+      primary:
+        persistence:
+          enabled: true
+          storageClass: ceph-rbd
+          accessModes:
+            - ReadWriteOnce
+          size: 10Gi
+
+    server:
+      replicas: 1
+      ingress:
+        enabled: true
+        ingressClassName: traefik
+        annotations:
+          kubernetes.io/ingress.class: traefik
+          traefik.ingress.kubernetes.io/router.entrypoints: websecure
+          traefik.ingress.kubernetes.io/router.tls: "true"
+          traefik.ingress.kubernetes.io/router.tls.certresolver: letsencrypt
+        hosts:
+          - auth.swages.net
+        tls:
+          - hosts:
+              - auth.swages.net
+
+    worker:
+      replicas: 1
+---
+apiVersion: notification.toolkit.fluxcd.io/v1beta3
+kind: Alert
+metadata:
+  name: helm-authentik
+  namespace: flux-system
+spec:
+  providerRef:
+    name: discord-flux-chan
+  eventSeverity: info
+  eventSources:
+    - kind: HelmRepository
+      name: authentik
+      namespace: authentik
+    - kind: HelmChart
+      name: authentik-authentik
+      namespace: authentik
+    - kind: HelmRelease
+      name: authentik
+      namespace: authentik
