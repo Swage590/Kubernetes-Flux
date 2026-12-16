@@ -44,6 +44,11 @@ spec:
       targetPath: authentik.postgresql.password
   values:
     global:
+      # Workaround for Ubuntu/k3s containerd stacked AppArmor blocking internal process signals
+      # (gunicorn `os.kill(os.getppid(), SIGUSR1)` -> PermissionError: [Errno 13])
+      securityContext:
+        appArmorProfile:
+          type: Unconfined
       env:
         # Trust Traefik & k3s pod/service CIDRs so Authentik records real client IPs
         - name: AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS
