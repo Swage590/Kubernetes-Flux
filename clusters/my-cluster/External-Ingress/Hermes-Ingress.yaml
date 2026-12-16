@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: external-hermes
+  namespace: default
+spec:
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 9120
+---
+apiVersion: v1
+kind: Endpoints
+metadata:
+  name: external-hermes
+  namespace: default
+subsets:
+  - addresses:
+      - ip: 10.59.20.30
+    ports:
+      - port: 9120
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: external-hermes-ingress
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.class: traefik
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.tls.certresolver: letsencrypt
+    traefik.ingress.kubernetes.io/router.middlewares: default-authentik-forwardauth@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: hermes.swages.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: external-hermes
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - hermes.swages.net
