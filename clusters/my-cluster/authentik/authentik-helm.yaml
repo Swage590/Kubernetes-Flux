@@ -14,8 +14,15 @@ metadata:
   namespace: authentik
 spec:
   interval: 10m
+  timeout: 10m
   driftDetection:
     mode: enabled
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
   chart:
     spec:
       chart: authentik
@@ -68,6 +75,14 @@ spec:
         username: authentik
         database: authentik
       primary:
+        # Workaround for Ubuntu/containerd stacked AppArmor profile blocking PostgreSQL internal
+        # checkpoint signals (`FATAL: could not signal for checkpoint: Permission denied`)
+        podSecurityContext:
+          appArmorProfile:
+            type: Unconfined
+        containerSecurityContext:
+          appArmorProfile:
+            type: Unconfined
         persistence:
           enabled: true
           storageClass: ceph-rbd
