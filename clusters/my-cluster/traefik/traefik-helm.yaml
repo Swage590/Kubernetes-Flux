@@ -64,10 +64,6 @@ spec:
       app: traefik
 
     deployment:
-      additionalVolumes:
-        - configMap:
-            name: step-ca-cm
-          name: step-ca-certs
       initContainers:
         - name: volume-permissions
           image: busybox:latest
@@ -92,12 +88,6 @@ spec:
         type: LoadBalancer
 
     certificatesResolvers:
-      step:
-        acme:
-          caServer: "https://data.swage:9000/acme/acme/directory"
-          email: "admin@status.swage"
-          storage: "/data/acme.json"
-          tlsChallenge: true
       letsencrypt:
         acme:
           dnsChallenge:
@@ -105,12 +95,6 @@ spec:
             resolvers: ["1.1.1.1", "1.0.0.1"]
           storage: /data/acme.json
           email: "crazycreeper3@gmail.com"
-
-    additionalVolumeMounts:
-      - name: step-ca-certs
-        mountPath: /etc/ssl/certs/root_ca.crt
-        subPath: root_ca.crt
-        readOnly: true
 
     podSecurityContext:
       fsGroup: 65532
