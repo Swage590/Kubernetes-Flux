@@ -1,0 +1,56 @@
+# Root kustomization for clusters/my-cluster — adopted into Flux 2026-12-20.
+# Excludes flux-system/ (bootstrap self-management). Validated via `kubectl kustomize`.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # --- Bookstack ---
+  - Bookstack/bookstack-ingress.yaml
+  - Bookstack/bookstack-service.yaml
+  - Bookstack/bookstack.yaml
+  # --- External-Ingress ---
+  - External-Ingress/CouchDB-Ingress.yaml
+  - External-Ingress/Descry-Ingress.yaml
+  - External-Ingress/Emby-Ingress.yaml
+  - External-Ingress/Hermes-Ingress.yaml
+  - External-Ingress/HomeAssistant-Ingress.yaml
+  - External-Ingress/n8n-Ingress.yaml
+  # --- Photoprism ---
+  - Photoprism/Photoprism-Service.yaml
+  - Photoprism/photoprism-ingress.yaml
+  - Photoprism/photoprism.yaml
+  # --- authentik ---
+  - authentik/authentik-helm.yaml
+  - authentik/authentik-middleware.yaml
+  - authentik/authentik-namespace.yaml
+  # --- blog ---
+  - blog/blog-deployment.yaml
+  - blog/swages-blog-registry.yaml
+  # --- ceph-csi ---
+  - ceph-csi/ceph-csi-cephfs.yaml
+  - ceph-csi/ceph-csi-config.yaml
+  - ceph-csi/ceph-csi-namespace.yaml
+  - ceph-csi/ceph-csi-rbd.yaml
+  - ceph-csi/ceph-csi-repo.yaml
+  - ceph-csi/ceph-storageclasses.yaml
+  # --- external-secrets ---
+  - external-secrets/external-secrets-helm.yaml
+  - external-secrets/external-secrets-namespace.yaml
+  - external-secrets/vault-backend.yaml
+  # --- homepage ---
+  - homepage/homepage-cephfs-mounts.yaml
+  - homepage/homepage-config-bookmarks.yaml
+  - homepage/homepage-config-docker.yaml
+  - homepage/homepage-config-kubernetes.yaml
+  - homepage/homepage-config-services.yaml
+  - homepage/homepage-config-settings.yaml
+  - homepage/homepage-config-widgets.yaml
+  - homepage/homepage-helm-Repo.yaml
+  - homepage/homepage-helm-alerts.yaml
+  - homepage/homepage-helm-release.yaml
+  # --- (root) ---
+  - metallb-helm.yaml
+  # --- traefik ---
+  - traefik/error-pages.yaml
+  - traefik/traefik-helm.yaml
+  # --- (root) ---
+  - uptime-kuma-helm.yaml
