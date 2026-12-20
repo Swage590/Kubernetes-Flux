@@ -1,42 +1,52 @@
-# Root kustomization for clusters/my-cluster — adopted into Flux 2026-12-20.
-# Excludes flux-system/ (bootstrap self-management). Validated via `kubectl kustomize`.
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
+# Root kustomization for the my-cluster Flux Kustomization.
+#
+# flux-system/ is intentionally INCLUDED. This cluster runs Flux in self-management
+# mode: the flux-system Kustomization tracks the controllers, CRDs, RBAC,
+# NetworkPolicies, ResourceQuota, GitRepository and itself in its inventory. With
+# prune=true, excluding flux-system/ made Flux delete its own controllers (and the
+# GitRepository), orphaning reconciliation. Including them keeps source >= inventory,
+# so prune is a no-op for the GitOps layer while still adopting the app tree.
+
 resources:
-  # --- Bookstack ---
+  # Bookstack
   - Bookstack/bookstack-ingress.yaml
   - Bookstack/bookstack-service.yaml
   - Bookstack/bookstack.yaml
-  # --- External-Ingress ---
+  # External-Ingress
   - External-Ingress/CouchDB-Ingress.yaml
   - External-Ingress/Descry-Ingress.yaml
   - External-Ingress/Emby-Ingress.yaml
   - External-Ingress/Hermes-Ingress.yaml
   - External-Ingress/HomeAssistant-Ingress.yaml
   - External-Ingress/n8n-Ingress.yaml
-  # --- Photoprism ---
+  # Photoprism
   - Photoprism/Photoprism-Service.yaml
   - Photoprism/photoprism-ingress.yaml
   - Photoprism/photoprism.yaml
-  # --- authentik ---
+  # authentik
   - authentik/authentik-helm.yaml
   - authentik/authentik-middleware.yaml
   - authentik/authentik-namespace.yaml
-  # --- blog ---
+  # blog
   - blog/blog-deployment.yaml
   - blog/swages-blog-registry.yaml
-  # --- ceph-csi ---
+  # ceph-csi
   - ceph-csi/ceph-csi-cephfs.yaml
   - ceph-csi/ceph-csi-config.yaml
   - ceph-csi/ceph-csi-namespace.yaml
   - ceph-csi/ceph-csi-rbd.yaml
   - ceph-csi/ceph-csi-repo.yaml
   - ceph-csi/ceph-storageclasses.yaml
-  # --- external-secrets ---
+  # external-secrets
   - external-secrets/external-secrets-helm.yaml
   - external-secrets/external-secrets-namespace.yaml
   - external-secrets/vault-backend.yaml
-  # --- homepage ---
+  # flux-system
+  - flux-system/discord-alerts.yaml
+  - flux-system/flux-system-automation.yaml
+  - flux-system/gotk-components.yaml
+  - flux-system/gotk-sync.yaml
+  # homepage
   - homepage/homepage-cephfs-mounts.yaml
   - homepage/homepage-config-bookmarks.yaml
   - homepage/homepage-config-docker.yaml
@@ -47,10 +57,9 @@ resources:
   - homepage/homepage-helm-Repo.yaml
   - homepage/homepage-helm-alerts.yaml
   - homepage/homepage-helm-release.yaml
-  # --- (root) ---
+  # (root)
   - metallb-helm.yaml
-  # --- traefik ---
+  - uptime-kuma-helm.yaml
+  # traefik
   - traefik/error-pages.yaml
   - traefik/traefik-helm.yaml
-  # --- (root) ---
-  - uptime-kuma-helm.yaml
