@@ -13,12 +13,14 @@ resources:
   - Bookstack/bookstack-service.yaml
   - Bookstack/bookstack.yaml
   # External-Ingress
-  - External-Ingress/CouchDB-Ingress.yaml
   - External-Ingress/Descry-Ingress.yaml
   - External-Ingress/Emby-Ingress.yaml
   - External-Ingress/Hermes-Ingress.yaml
   - External-Ingress/HomeAssistant-Ingress.yaml
   - External-Ingress/n8n-Ingress.yaml
+  - External-Ingress/Prowlarr-Ingress.yaml
+  - External-Ingress/Radarr-Ingress.yaml
+  - External-Ingress/Sonarr-Ingress.yaml
   # Photoprism
   - Photoprism/Photoprism-Service.yaml
   - Photoprism/photoprism-ingress.yaml

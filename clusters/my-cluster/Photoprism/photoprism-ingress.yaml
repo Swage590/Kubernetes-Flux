@@ -10,7 +10,7 @@ metadata:
     traefik.ingress.kubernetes.io/router.tls.certresolver: letsencrypt
 spec:
   rules:
-  - host: photoprism.swages.cloud
+  - host: photoprism.swages.net
     http:
       paths:
       - path: /

@@ -67,11 +67,26 @@ spec:
         - containerPort: 80
         env:
         - name: APP_URL
-          value: "https://bookstack.swages.cloud"
+          value: "https://bookstack.swages.net"
+        # Native OIDC (Authentik). OIDC_CLIENT_ID / OIDC_CLIENT_SECRET come from
+        # the bookstack-oidc-secrets secret below.
+        - name: AUTH_METHOD
+          value: "oidc"
+        - name: AUTH_AUTO_INITIATE
+          value: "true"
+        - name: OIDC_NAME
+          value: "Authentik"
+        - name: OIDC_ISSUER
+          value: "https://auth.swages.net/application/o/bookstack/"
+        - name: OIDC_ISSUER_DISCOVER
+          value: "true"
         # Load DB_HOST, DB_USER, DB_PASS, & DB_DATABASE from secret
         envFrom:
         - secretRef:
             name: bookstack-secrets
+            optional: false
+        - secretRef:
+            name: bookstack-oidc-secrets
             optional: false
         volumeMounts:
         - mountPath: "/config"

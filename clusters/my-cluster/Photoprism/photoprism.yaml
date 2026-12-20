@@ -103,10 +103,22 @@ spec:
           value: 0.0.0.0
         - name: PHOTOPRISM_HTTP_PORT
           value: "2342"
+        # Native OIDC (Authentik). PHOTOPRISM_OIDC_CLIENT / PHOTOPRISM_OIDC_SECRET
+        # come from the photoprism-oidc-secrets secret below. SITE_URL must match
+        # the registered redirect URI host (photoprism.swages.net).
+        - name: PHOTOPRISM_SITE_URL
+          value: "https://photoprism.swages.net/"
+        - name: PHOTOPRISM_OIDC_URI
+          value: "https://auth.swages.net/application/o/photoprism/"
+        - name: PHOTOPRISM_OIDC_REGISTER
+          value: "true"
         # Load database DSN & admin password from secret
         envFrom:
         - secretRef:
             name: photoprism-secrets
+            optional: false
+        - secretRef:
+            name: photoprism-oidc-secrets
             optional: false
         ports:
         - containerPort: 2342

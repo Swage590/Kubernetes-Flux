@@ -21,7 +21,7 @@ spec:
       - name: TZ
         value: America/New_York
       - name: HOMEPAGE_ALLOWED_HOSTS
-        value: swages.cloud,www.swages.cloud,homepage.swages.cloud,swages.net,www.swages.net,homepage.swages.net
+        value: swages.net,www.swages.net,homepage.swages.net
     image:
       pullPolicy: Always
       repository: ghcr.io/gethomepage/homepage
@@ -39,19 +39,8 @@ spec:
         traefik.ingress.kubernetes.io/router.entrypoints: websecure
         traefik.ingress.kubernetes.io/router.tls: "true"
         traefik.ingress.kubernetes.io/router.tls.certresolver: letsencrypt
+        traefik.ingress.kubernetes.io/router.middlewares: default-authentik-forwardauth@kubernetescrd
       hosts:
-      - host: homepage.swages.cloud
-        paths:
-        - path: /
-          pathType: Prefix
-      - host: swages.cloud
-        paths:
-        - path: /
-          pathType: Prefix
-      - host: www.swages.cloud
-        paths:
-        - path: /
-          pathType: Prefix
       - host: homepage.swages.net
         paths:
         - path: /

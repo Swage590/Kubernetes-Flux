@@ -10,7 +10,7 @@ metadata:
     traefik.ingress.kubernetes.io/router.tls.certresolver: letsencrypt
 spec:
   rules:
-  - host: bookstack.swages.cloud
+  - host: bookstack.swages.net
     http:
       paths:
       - path: /

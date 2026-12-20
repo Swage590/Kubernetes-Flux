@@ -15,7 +15,7 @@ data:
       - Bookstack:
           app: bookstack
           description: Documentation Wiki
-          href: https://bookstack.swages.cloud
+          href: https://bookstack.swages.net
           icon: /icons/bookstack_favicon.ico
           namespace: default
       - n8n:
@@ -26,13 +26,13 @@ data:
       - Photoprism:
           app: photoprism
           description: Self-Hosted Google Photos!
-          href: https://photoprism.swages.cloud/
+          href: https://photoprism.swages.net/
           icon: /icons/photoprism_logo.svg
           namespace: default
       - Uptime Kuma:
           app: uptime-kuma
           description: Uptime Monitoring & Warning System
-          href: https://status.swages.cloud/status/swage
+          href: https://status.swages.net/status/swage
           icon: /icons/uptime_favicon.svg
           namespace: default
       - Home Assistant:
