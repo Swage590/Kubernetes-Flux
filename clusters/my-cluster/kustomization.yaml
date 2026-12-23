@@ -17,6 +17,7 @@ resources:
   - External-Ingress/Emby-Ingress.yaml
   - External-Ingress/Hermes-Ingress.yaml
   - External-Ingress/HomeAssistant-Ingress.yaml
+  - External-Ingress/LLM-Pool.yaml
   - External-Ingress/n8n-Ingress.yaml
   - External-Ingress/Prowlarr-Ingress.yaml
   - External-Ingress/Radarr-Ingress.yaml
