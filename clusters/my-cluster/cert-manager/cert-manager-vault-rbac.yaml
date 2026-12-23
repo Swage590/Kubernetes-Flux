@@ -1,0 +1,37 @@
+---
+# Dedicated ServiceAccount for cert-manager's Vault CA issuer (Vault Kubernetes
+# auth role `cert-manager`, policy `cert-manager-issuer`). Mirrors the ESO
+# pattern (external-secrets-vault SA).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cert-manager-vault
+  namespace: cert-manager
+---
+# When a ClusterIssuer references cert-manager-vault via
+# auth.kubernetes.serviceAccountRef, the cert-manager controller mints tokens
+# for it through the TokenRequest API — this grants that permission.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: cert-manager-vault-token-request
+  namespace: cert-manager
+rules:
+  - apiGroups: [""]
+    resources: ["serviceaccounts/token"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cert-manager-vault-token-request
+  namespace: cert-manager
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: cert-manager-vault-token-request
+subjects:
+  # cert-manager controller ServiceAccount (chart default fullname = release name).
+  - kind: ServiceAccount
+    name: cert-manager
+    namespace: cert-manager

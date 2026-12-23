@@ -33,6 +33,11 @@ resources:
   # blog
   - blog/blog-deployment.yaml
   - blog/swages-blog-registry.yaml
+  # cert-manager
+  - cert-manager/cert-manager-helm.yaml
+  - cert-manager/cert-manager-namespace.yaml
+  - cert-manager/cert-manager-vault-rbac.yaml
+  - cert-manager/trust-manager-helm.yaml
   # ceph-csi
   - ceph-csi/ceph-csi-cephfs.yaml
   - ceph-csi/ceph-csi-config.yaml

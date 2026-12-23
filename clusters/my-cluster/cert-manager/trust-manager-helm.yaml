@@ -1,0 +1,33 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: trust-manager
+  namespace: cert-manager
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: trust-manager
+      version: "v0.26.0"
+      sourceRef:
+        kind: HelmRepository
+        name: jetstack
+        namespace: cert-manager
+      interval: 12h
+  install:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  upgrade:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  values:
+    # D4: ConfigMap targets only — trust-manager needs no Secret write RBAC.
+    secretTargets:
+      enabled: false
+    # NOTE: the webhook TLS cert is rendered as cert-manager Issuer/Certificate
+    # CRs (chart default helmCert.enabled=false), so this release requires
+    # cert-manager's CRDs to be installed first — keep it in a later commit
+    # than the cert-manager HelmRelease (CRD bootstrap rule).
