@@ -1,0 +1,172 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: windmill
+  namespace: windmill
+spec:
+  interval: 30m
+  url: https://windmill-labs.github.io/windmill-helm-charts
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: windmill
+  namespace: windmill
+spec:
+  interval: 10m
+  timeout: 10m
+  driftDetection:
+    mode: enabled
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  chart:
+    spec:
+      chart: windmill
+      version: ">=4.0.375"
+      sourceRef:
+        kind: HelmRepository
+        name: windmill
+        namespace: windmill
+  values:
+    # External PostgreSQL 17 on tavern (10.59.20.7:5432) with daily backups
+    postgresql:
+      enabled: false
+
+    minio:
+      enabled: false
+
+    windmill:
+      appReplicas: 1
+      extraReplicas: 1
+      databaseUrlSecretName: "windmill-secrets"
+      databaseUrlSecretKey: "DATABASE_URL"
+      baseDomain: "windmill.swages.net"
+      baseProtocol: "https"
+      trustedProxies: "10.42.0.0/16,10.43.0.0/16,10.59.0.0/16"
+      imagePullPolicy: IfNotPresent
+
+      # Enterprise-only full-text log indexer disabled for homelab CE
+      indexer:
+        enabled: false
+
+      app:
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+        extraEnv:
+          - name: TZ
+            value: "America/New_York"
+
+      windmillExtra:
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+
+      workerGroups:
+        - name: "default"
+          replicas: 1
+          privileged: true
+          serviceAccountName: "windmill-worker"
+          automountServiceAccountToken: true
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              memory: 2Gi
+          volumes:
+            - name: swage-ca-cert
+              configMap:
+                name: swage-ca-cert
+          volumeMounts:
+            - name: swage-ca-cert
+              mountPath: /etc/ssl/swage
+              readOnly: true
+          extraEnv:
+            - name: TZ
+              value: "America/New_York"
+            - name: VAULT_ADDR
+              value: "https://vault.swage:8200"
+            - name: VAULT_CACERT
+              value: "/etc/ssl/swage/ca.crt"
+            - name: VAULT_AUTH_ROLE
+              value: "windmill-worker"
+            - name: NODE_EXTRA_CA_CERTS
+              value: "/etc/ssl/swage/ca.crt"
+
+        - name: "native"
+          replicas: 1
+          privileged: false
+          serviceAccountName: "windmill-worker"
+          automountServiceAccountToken: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          volumes:
+            - name: swage-ca-cert
+              configMap:
+                name: swage-ca-cert
+          volumeMounts:
+            - name: swage-ca-cert
+              mountPath: /etc/ssl/swage
+              readOnly: true
+          extraEnv:
+            - name: NATIVE_MODE
+              value: "true"
+            - name: SLEEP_QUEUE
+              value: "200"
+            - name: TZ
+              value: "America/New_York"
+            - name: VAULT_ADDR
+              value: "https://vault.swage:8200"
+            - name: VAULT_CACERT
+              value: "/etc/ssl/swage/ca.crt"
+            - name: VAULT_AUTH_ROLE
+              value: "windmill-worker"
+            - name: NODE_EXTRA_CA_CERTS
+              value: "/etc/ssl/swage/ca.crt"
+
+    # Exposed directly via Traefik Let's Encrypt TLS (no ForwardAuth — Windmill
+    # uses native Authentik OIDC SSO so webhooks/API tokens work seamlessly).
+    ingress:
+      enabled: true
+      className: traefik
+      annotations:
+        kubernetes.io/ingress.class: traefik
+        traefik.ingress.kubernetes.io/router.entrypoints: websecure
+        traefik.ingress.kubernetes.io/router.tls: "true"
+        traefik.ingress.kubernetes.io/router.tls.certresolver: letsencrypt
+---
+apiVersion: notification.toolkit.fluxcd.io/v1beta3
+kind: Alert
+metadata:
+  name: helm-windmill
+  namespace: flux-system
+spec:
+  providerRef:
+    name: discord-flux-chan
+  eventSeverity: info
+  eventSources:
+    - kind: HelmRepository
+      name: windmill
+      namespace: windmill
+    - kind: HelmChart
+      name: windmill-windmill
+      namespace: windmill
+    - kind: HelmRelease
+      name: windmill
+      namespace: windmill

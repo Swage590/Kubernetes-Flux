@@ -67,13 +67,10 @@ resources:
   # (root)
   - metallb-helm.yaml
   - uptime-kuma-helm.yaml
-  # n8n
-  - n8n/n8n-namespace.yaml
-  - n8n/n8n-external-secret.yaml
-  - n8n/n8n-storage.yaml
-  - n8n/n8n-deployment.yaml
-  - n8n/n8n-service.yaml
-  - n8n/n8n-ingress.yaml
+  # windmill
+  - windmill/windmill-namespace.yaml
+  - windmill/windmill-external-secret.yaml
+  - windmill/windmill-helm.yaml
   # traefik
   - traefik/error-pages.yaml
   - traefik/traefik-helm.yaml

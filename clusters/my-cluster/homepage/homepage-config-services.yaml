@@ -18,12 +18,12 @@ data:
           href: https://bookstack.swages.net
           icon: /icons/bookstack_favicon.ico
           namespace: default
-      - n8n:
-          app: n8n
-          description: Workflow Automation Platform
-          href: https://n8n.swages.net
-          icon: n8n.png
-          namespace: n8n
+      - Windmill:
+          app: windmill-app
+          description: Script & Workflow Automation Platform
+          href: https://windmill.swages.net
+          icon: windmill.png
+          namespace: windmill
       - Photoprism:
           app: photoprism
           description: Self-Hosted Google Photos!

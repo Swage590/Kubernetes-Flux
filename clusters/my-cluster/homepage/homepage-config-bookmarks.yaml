@@ -15,9 +15,9 @@ data:
       - Bookstack:
         - href: https://bookstack.swages.net
           icon: /icons/bookstack_favicon.ico
-      - n8n:
-        - href: https://n8n.swages.net
-          icon: n8n.png
+      - Windmill:
+        - href: https://windmill.swages.net
+          icon: windmill.png
       - Photoprism:
         - href: https://photoprism.swages.net
           icon: /icons/photoprism_logo.svg
