@@ -1,0 +1,73 @@
+# Wildcard TLS certificates for Traefik, issued by cert-manager.
+#
+# - *.swages.net via Let's Encrypt (Cloudflare DNS-01, ClusterIssuer/letsencrypt-prod)
+# - *.swage      via Vault PKI (pki_int/sign/swage-wildcard, ClusterIssuer/vault-pki)
+#
+# Traefik's TLSStore is namespace-scoped, so every namespace that terminates
+# *.swages.net Ingress traffic needs its own swages-net-tls Secret plus a
+# default TLSStore (see traefik/tlsstore.yaml). Those namespaces are:
+#   - default   (most Ingresses + all IngressRoutes)
+#   - authentik (auth.swages.net)
+#   - windmill  (windmill.swages.net)
+# Each gets an independent Let's Encrypt wildcard Certificate. The *.swage
+# Vault cert is only needed in `default` (no internal *.swage Ingresses today).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: swages-net-wildcard
+  namespace: default
+spec:
+  secretName: swages-net-tls
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: letsencrypt-prod
+  dnsNames:
+    - swages.net
+    - "*.swages.net"
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: swage-wildcard
+  namespace: default
+spec:
+  secretName: swage-tls
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: vault-pki
+  dnsNames:
+    - "*.swage"
+---
+# authentik namespace: serves auth.swages.net (Ingress/authentik-server).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: swages-net-wildcard
+  namespace: authentik
+spec:
+  secretName: swages-net-tls
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: letsencrypt-prod
+  dnsNames:
+    - swages.net
+    - "*.swages.net"
+---
+# windmill namespace: serves windmill.swages.net (Ingress/windmill).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: swages-net-wildcard
+  namespace: windmill
+spec:
+  secretName: swages-net-tls
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: letsencrypt-prod
+  dnsNames:
+    - swages.net
+    - "*.swages.net"

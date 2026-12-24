@@ -40,6 +40,7 @@ resources:
   - cert-manager/clusterissuers.yaml
   - cert-manager/trust-manager-helm.yaml
   - cert-manager/vault-ca-bundle.yaml
+  - cert-manager/wildcard-certificates.yaml
   # ceph-csi
   - ceph-csi/ceph-csi-cephfs.yaml
   - ceph-csi/ceph-csi-config.yaml
@@ -77,4 +78,5 @@ resources:
   - windmill/windmill-helm.yaml
   # traefik
   - traefik/error-pages.yaml
+  - traefik/tlsstore.yaml
   - traefik/traefik-helm.yaml
