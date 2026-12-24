@@ -158,7 +158,6 @@ spec:
         kubernetes.io/ingress.class: traefik
         traefik.ingress.kubernetes.io/router.entrypoints: websecure
         traefik.ingress.kubernetes.io/router.tls: "true"
-        traefik.ingress.kubernetes.io/router.tls.certresolver: letsencrypt
 ---
 apiVersion: notification.toolkit.fluxcd.io/v1beta3
 kind: Alert

@@ -1,0 +1,37 @@
+# Default TLS certificate for Traefik's websecure entrypoint.
+#
+# cert-manager (Certificate/swages-net-wildcard) keeps Secret/swages-net-tls
+# renewed; every Ingress/IngressRoute that declares TLS hosts without an
+# explicit secretName falls back to this wildcard. The Vault-issued
+# Secret/swage-tls (*.swage) is available for internal routes via an
+# explicit tls.secretName reference.
+#
+# TLSStore is namespace-scoped, so each namespace that terminates *.swages.net
+# traffic gets a default TLSStore pointing at its local swages-net-tls Secret
+# (default, authentik, windmill — see cert-manager/wildcard-certificates.yaml).
+apiVersion: traefik.io/v1alpha1
+kind: TLSStore
+metadata:
+  name: default
+  namespace: default
+spec:
+  defaultCertificate:
+    secretName: swages-net-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: TLSStore
+metadata:
+  name: default
+  namespace: authentik
+spec:
+  defaultCertificate:
+    secretName: swages-net-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: TLSStore
+metadata:
+  name: default
+  namespace: windmill
+spec:
+  defaultCertificate:
+    secretName: swages-net-tls
