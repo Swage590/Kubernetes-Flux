@@ -1,73 +1,10 @@
 ---
-apiVersion: v1
-kind: Secret
-metadata:
-  name: vault-ca-cert
-  namespace: external-secrets
-type: Opaque
-stringData:
-  ca.crt: |
-    -----BEGIN CERTIFICATE-----
-    MIIFKTCCAxGgAwIBAgIUH24WapLpP8Am2ZvqSwJ1H6cguk4wDQYJKoZIhvcNAQEL
-    BQAwGDEWMBQGA1UEAxMNU3dhZ2UgUm9vdCBDQTAeFw0yNjEyMjAwNDEzNTNaFw0y
-    OTEyMTkwNDE0MjNaMCAxHjAcBgNVBAMTFVN3YWdlIEludGVybWVkaWF0ZSBDQTCC
-    AiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBANufCcLnyGjvDORcDRA0sN69
-    an6AkkdowaiLQQJFT3O+4mwIQVHqV6T1EnNxH3TMjpChxw3/qPrFAjrJO/1ihshR
-    6M4gLUYuYHOwlrlPClVD2snJyaQOeRI7oesqguDKoDFg9xdlIm+POBr8I/ooBFk+
-    aRswm4uJpuw6dIhZg+vRQ5G4683opMMVBc17Hu+lx0Q9NKwsVj/t7g78iPw/tuB7
-    SnnAg9TtgD5xg81s/rgyWdT17M6L426OTTr7MG7lGr77NtsBk91EgRwwZUWYfDfs
-    Hrwzbz1AxArjjl6i+xUji3h/zhFPwAqdjpCm5deuSBT9gSsURl6OsWS5Ng/V9eWo
-    AtpD3VL7xt0GKL0+Z3C9gAmn9CYQSIe/mBVK79/11bKpniKfEOyXkCK0Ggi4us8d
-    P7uDVDL564yxHKTJ66+jzjsRGWUfXMjiTAOD1jFP9HxmRcfxtptHJqP4g2XoHSyd
-    p6Uj4s+12LkuZbSGcAOivQ47gr5pbuTT0mUoAHH6Gkn2hD7rorn8X0ffo7mq/0sx
-    l8WsJHXc2fdahqyZCssoB3mNJm9CbbYOpBG5y4A6/IRzLg09ChkJt9Dg+KdISSpz
-    JpJ8QWB6qmNN4tMSIaYFyd8h9nb4HkQhE+y4SOcvoK2ONr4ROtOauv8kDzVS+uKE
-    ubFZN1XxDdPBI0AHyA7ZAgMBAAGjYzBhMA4GA1UdDwEB/wQEAwIBBjAPBgNVHRMB
-    Af8EBTADAQH/MB0GA1UdDgQWBBQ6qjr5c1DQw+kpz0LtGaW1McLVWTAfBgNVHSME
-    GDAWgBSMBGEekEbvTvVShhNsy7H6RWrsLDANBgkqhkiG9w0BAQsFAAOCAgEAqti0
-    u5DxCD3kTu4IpHdwROWl8qXrUSrKWWS8XdJbCN9yt6VHLB6YSgbAkIThJOJagjCv
-    NQ+2fsQHM6o1BYN84+gQs3i2rTxTsKPFWx0D3dUOJXHv+kBej5t+fsX+UYoqOHDg
-    vNg/Ta89a41t2xg7ShsmS21elE0vbgTNASZDWw3057+Zd9qQbx1IQ7yOJjr5MQ7i
-    0ZReHY9DKEX3NoqJhK3dlbwY13jjhYYAb+k6XHZAerlcAEnH7RL0DZvMdOYrC0Um
-    tvW7/V373sbye0p4MPKWQYH9y+rHYCwXm9UlwJx3AKAqvh7QjEVStmSPP+z3Gsgo
-    z+PoQWoDwZq/u3U3k9sgzRcMf3qOxBvhxR21uoLrXi0teSgbNR/Y3Jz1xcYJahJ+
-    iIEv4bCW586dkxMR7IvR4ILIKsMCKk0zs7vMEL8SfB4PSVKLyyEJvxQMQpvtL6gM
-    oIju6c1YSSoQCJA9JjxNJ9lWX7//OF+fw2Amw0wHrpLAt6WIbRImof5YhN25kGu4
-    D89HAk5mDyuJgajgV26sybLphQXEOkV7UcGf0K4vzJrF2kDGvVtakGAZmKfqBgvk
-    PuOVTjrT0Abal1aIfaNv4bOvfOwrwNphYc4bPKQDV7WKFMYGt9erWI+0q1thXes4
-    64kqcJz9bD/6oK4IM+Iga84ecanDVNjeWmtMzsw=
-    -----END CERTIFICATE-----
-    -----BEGIN CERTIFICATE-----
-    MIIFITCCAwmgAwIBAgIUH8BrCzPo28CSJw7lamQdJrRyI5gwDQYJKoZIhvcNAQEL
-    BQAwGDEWMBQGA1UEAxMNU3dhZ2UgUm9vdCBDQTAeFw0yNjEyMjAwNDEzNTFaFw0z
-    NjEyMTcwNDE0MjFaMBgxFjAUBgNVBAMTDVN3YWdlIFJvb3QgQ0EwggIiMA0GCSqG
-    SIb3DQEBAQUAA4ICDwAwggIKAoICAQC7Bp4a7MN6IOMuvDN/Dtgf2fEfANi5gZBd
-    DTXUaCwNlT3CtwgPhHqbn0tvbBAMnXNUfcI6SPzkPSWD/OUDnNsvJ84/CwL+n5xH
-    hMSM8xl0vbHfOiV6gvjJ72lU/3uhULjFpFMNPq3caIYQGR/nddGLSLbGsi0XciFg
-    ockr6vOrIE50pU7NPSR2Jg0OuruBmVykuDF/CWmyqAcPJulPcxqDqC0ehmfeFLoO
-    KjcyPdyPoCziyQou/KpYP3LKeLJ5+CJv+7eJfHd9mc1k25d8KQmKd1nedA/uizFI
-    536iHgy3gY6XJ+zhb/RhnCvspfJ+7YRyY+59I1FoQOtr6+Xtg27SXIuH0BkDptOb
-    Gf72iF5Yv/4EdtO/hhDt5lv46orJLw3j9svqEh6xDo+NphwYESXwU61m1+O6+lIE
-    b3wh/Joo5wy/8Zm8NNvSqU8iR1L+4/EyP0Tz99Bzszkw8J5mrsKNJWsd5AutKayG
-    xnHNb3grCOPmBI3m8D1L+jfe5JTqsTQxmjwQhjX+p2rBeg3OtplX9JOwbpVJRcY2
-    nvnzpX7gn2Q4zqmx0Dw6EBt2MC050fu4pUFX3I2q162CZOPM1u8k+yMFvGiE/E20
-    caWC0ZZGiig67g11MmIrlFNLWnTwbagItBcRqbjhk+92T4srVVClUucIJ1069C2F
-    Rvq6eHVWyQIDAQABo2MwYTAOBgNVHQ8BAf8EBAMCAQYwDwYDVR0TAQH/BAUwAwEB
-    /zAdBgNVHQ4EFgQUjARhHpBG7071UoYTbMux+kVq7CwwHwYDVR0jBBgwFoAUjARh
-    HpBG7071UoYTbMux+kVq7CwwDQYJKoZIhvcNAQELBQADggIBAE2zOcepwvJgxcpV
-    c2yYDtiuV7Wp+KRrdY9wTYTxF58b2Uhucr+pV7+goUaafGRS1L1semNptp7PN4gv
-    4AsbsU6cbfqNNsLfQi2ljP9YyQSHTXSUqwcTK30RFtiEhlxMLObLBkyho5CP+ku9
-    PR53r0KE86xqnvwIIEkSeYCVrHMU8hVQ2prBrBtShtLv2+qZVK/QXQEMNiAhrrmg
-    GoEQMdqUw84//QShEFjFnMm+red4LR0wVw4+pfSV7ZnwrE6cCjV1nIIXS3Wk/VvD
-    DPmIM2wWTjENRBpYzRFgdhdDYdMJs9wF55Pa5ULpb+IjhUXzZtlmuBOlRFdgNa/K
-    MCcxi5fLOCnM0W9bkrulfDSpmdN3ACtc7EVWWA2qun405YqupAWKRttQMohsVdIn
-    XIOEe4/sL6Eo3lwQBYCk9BPtDG4k0ygZQYw7oIAR6N+WLxe3QpjOpAjkH8gDjcFR
-    vPJ+GCalLIWjR9jSjxzfxQzM9qb8vZoGH5SjjRRz0O0YaG3Lr0zq3yhmE6/aZuhX
-    PogYMdrEdrz4j4azDyddey39Q2jGuHc6HCCU58P0HAlkHUBqD9A6ldAdUzgHQBsJ
-    NuSZCZBnbZHeiDwD+ejGA8KwG8l/LnTGJBdNQ3puiPkGoXN6a1BrICsxkWZE1udo
-    qMe72c6m2WvDzCiFCLSSwTd/EWLw
-    -----END CERTIFICATE-----
----
+# ClusterSecretStore for HashiCorp Vault (KV v2) via Kubernetes auth.
+#
+# Phase 3 (D4): caProvider now reads the CA chain from the ConfigMap
+# `vault-ca-cert` that trust-manager distributes via Bundle/vault-ca-cert
+# (key ca.crt), replacing the former static Secret/vault-ca-cert that lived
+# here. The Secret has been removed from Git; Flux prunes it from the cluster.
 apiVersion: external-secrets.io/v1
 kind: ClusterSecretStore
 metadata:
@@ -79,7 +16,7 @@ spec:
       path: kv
       version: v2
       caProvider:
-        type: Secret
+        type: ConfigMap
         name: vault-ca-cert
         namespace: external-secrets
         key: ca.crt
