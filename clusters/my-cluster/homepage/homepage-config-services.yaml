@@ -19,10 +19,11 @@ data:
           icon: /icons/bookstack_favicon.ico
           namespace: default
       - n8n:
+          app: n8n
           description: Workflow Automation Platform
           href: https://n8n.swages.net
           icon: n8n.png
-          ping: 10.59.20.5
+          namespace: n8n
       - Photoprism:
           app: photoprism
           description: Self-Hosted Google Photos!
@@ -142,7 +143,7 @@ data:
           icon: k3s.png
           ping: 10.59.20.224
       - Prince:
-          description: General Purpose HA VM running n8n, Descry, and SMTP2Webhook (2 vCPU, 8GB RAM)
+          description: General Purpose HA VM running Descry and SMTP2Webhook (2 vCPU, 8GB RAM)
           icon: /icons/ubuntu_mascot.png
           ping: 10.59.20.5
       - Tavern:

@@ -18,7 +18,6 @@ resources:
   - External-Ingress/Hermes-Ingress.yaml
   - External-Ingress/HomeAssistant-Ingress.yaml
   - External-Ingress/LLM-Pool.yaml
-  - External-Ingress/n8n-Ingress.yaml
   - External-Ingress/Prowlarr-Ingress.yaml
   - External-Ingress/Radarr-Ingress.yaml
   - External-Ingress/Sonarr-Ingress.yaml
@@ -68,6 +67,13 @@ resources:
   # (root)
   - metallb-helm.yaml
   - uptime-kuma-helm.yaml
+  # n8n
+  - n8n/n8n-namespace.yaml
+  - n8n/n8n-external-secret.yaml
+  - n8n/n8n-storage.yaml
+  - n8n/n8n-deployment.yaml
+  - n8n/n8n-service.yaml
+  - n8n/n8n-ingress.yaml
   # traefik
   - traefik/error-pages.yaml
   - traefik/traefik-helm.yaml
