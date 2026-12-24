@@ -6,32 +6,15 @@
 # Secret/swage-tls (*.swage) is available for internal routes via an
 # explicit tls.secretName reference.
 #
-# TLSStore is namespace-scoped, so each namespace that terminates *.swages.net
-# traffic gets a default TLSStore pointing at its local swages-net-tls Secret
-# (default, authentik, windmill — see cert-manager/wildcard-certificates.yaml).
+# Traefik's `default` TLSStore is a cluster-wide singleton: defining one in
+# multiple namespaces causes Traefik to reject all of them and fall back to
+# TRAEFIK DEFAULT CERT. This single TLSStore in `default` serves routers across
+# all namespaces (default, authentik, windmill) that do not bind a secretName.
 apiVersion: traefik.io/v1alpha1
 kind: TLSStore
 metadata:
   name: default
   namespace: default
-spec:
-  defaultCertificate:
-    secretName: swages-net-tls
----
-apiVersion: traefik.io/v1alpha1
-kind: TLSStore
-metadata:
-  name: default
-  namespace: authentik
-spec:
-  defaultCertificate:
-    secretName: swages-net-tls
----
-apiVersion: traefik.io/v1alpha1
-kind: TLSStore
-metadata:
-  name: default
-  namespace: windmill
 spec:
   defaultCertificate:
     secretName: swages-net-tls
