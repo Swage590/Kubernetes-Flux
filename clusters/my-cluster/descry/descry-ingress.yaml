@@ -1,0 +1,28 @@
+# Public route for descry behind Authentik ForwardAuth.
+# TLS is terminated by Traefik's default TLSStore (cert-manager-managed
+# *.swages.net wildcard in Secret/swages-net-tls) — no certresolver annotation.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: descry-ingress
+  namespace: default
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.middlewares: default-authentik-forwardauth@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: descry.swages.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: descry
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - descry.swages.net

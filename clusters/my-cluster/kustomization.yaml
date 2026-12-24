@@ -13,7 +13,6 @@ resources:
   - Bookstack/bookstack-service.yaml
   - Bookstack/bookstack.yaml
   # External-Ingress
-  - External-Ingress/Descry-Ingress.yaml
   - External-Ingress/Emby-Ingress.yaml
   - External-Ingress/Hermes-Ingress.yaml
   - External-Ingress/HomeAssistant-Ingress.yaml
@@ -48,6 +47,10 @@ resources:
   - ceph-csi/ceph-csi-rbd.yaml
   - ceph-csi/ceph-csi-repo.yaml
   - ceph-csi/ceph-storageclasses.yaml
+  # descry
+  - descry/descry-deployment.yaml
+  - descry/descry-service.yaml
+  - descry/descry-ingress.yaml
   # external-secrets
   - external-secrets/external-secrets-helm.yaml
   - external-secrets/external-secrets-namespace.yaml

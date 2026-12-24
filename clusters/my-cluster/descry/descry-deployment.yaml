@@ -1,0 +1,56 @@
+# descry — algorithm visualizer (Next.js) migrated from the legacy Docker
+# container on `prince` (10.59.20.5:3005) to native k3s.
+# Image is built from https://github.com/Derek-Fox/descry.tech (frontend/descry-frontend)
+# and published to ghcr.io/swage590/descry (public). Tag 6a9ef1c = source commit.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: descry
+  namespace: default
+  labels:
+    app: descry
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: descry
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: descry
+    spec:
+      containers:
+        - name: descry
+          image: ghcr.io/swage590/descry:6a9ef1c
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
