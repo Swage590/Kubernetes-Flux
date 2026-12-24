@@ -4,7 +4,10 @@
 # Phase 3 (D4): caProvider now reads the CA chain from the ConfigMap
 # `vault-ca-cert` that trust-manager distributes via Bundle/vault-ca-cert
 # (key ca.crt), replacing the former static Secret/vault-ca-cert that lived
-# here. The Secret has been removed from Git; Flux prunes it from the cluster.
+# here. NOTE: that Secret was never Git-managed (it is live-only), so Flux
+# will NOT prune it. After this merges and ESO switches to the ConfigMap,
+# remove it manually: kubectl delete secret vault-ca-cert -n external-secrets.
+# Do NOT delete it before merge — the live store still references the Secret.
 apiVersion: external-secrets.io/v1
 kind: ClusterSecretStore
 metadata:
