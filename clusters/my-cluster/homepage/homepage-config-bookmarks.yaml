@@ -27,9 +27,6 @@ data:
       - Home Assistant:
         - href: https://ha.swages.net
           icon: /icons/home_assistant_favicon.ico
-      - Descry.tech:
-        - href: https://descry.swages.net
-          icon: /icons/descry_eye.png
       - Proxmox VE:
         - href: https://knight.swage:8006/
           icon: proxmox.png

@@ -13,7 +13,6 @@ resources:
   - Bookstack/bookstack-service.yaml
   - Bookstack/bookstack.yaml
   # External-Ingress
-  - External-Ingress/Descry-Ingress.yaml
   - External-Ingress/Emby-Ingress.yaml
   - External-Ingress/Hermes-Ingress.yaml
   - External-Ingress/HomeAssistant-Ingress.yaml

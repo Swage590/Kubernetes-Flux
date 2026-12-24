@@ -41,11 +41,6 @@ data:
           href: https://ha.swages.net
           icon: /icons/home_assistant_favicon.ico
           ping: 10.59.30.12
-      - Descry.tech:
-          description: Project made during the NC State 2023 Hackathon
-          href: https://descry.swages.net
-          icon: /icons/descry_eye.png
-          ping: 10.59.20.5
     - Backend:
       - Traefik:
           app: traefik
@@ -143,7 +138,7 @@ data:
           icon: k3s.png
           ping: 10.59.20.224
       - Prince:
-          description: General Purpose HA VM running Descry and SMTP2Webhook (2 vCPU, 8GB RAM)
+          description: General Purpose HA VM (2 vCPU, 8GB RAM — pending retirement)
           icon: /icons/ubuntu_mascot.png
           ping: 10.59.20.5
       - Tavern:
