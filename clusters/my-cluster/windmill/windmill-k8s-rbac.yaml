@@ -1,0 +1,59 @@
+---
+# Least-privilege RBAC for Windmill's Proxmox rolling-update workflow:
+#   - ClusterRole: read/cordon/uncordon k3s nodes & gracefully evict pods during drain
+#   - Namespace Role (windmill): allow a worker pod to gracefully self-evict when
+#     handing off the final Proxmox node upgrade to its peer worker replica
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: windmill-node-drain
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list", "patch"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  - apiGroups: [""]
+    resources: ["pods/eviction"]
+    verbs: ["create"]
+  - apiGroups: ["apps"]
+    resources: ["daemonsets", "replicasets", "statefulsets"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: windmill-node-drain
+subjects:
+  - kind: ServiceAccount
+    name: windmill-worker
+    namespace: windmill
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: windmill-node-drain
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: windmill-self-handoff
+  namespace: windmill
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: windmill-self-handoff
+  namespace: windmill
+subjects:
+  - kind: ServiceAccount
+    name: windmill-worker
+    namespace: windmill
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: windmill-self-handoff

@@ -41,7 +41,7 @@ spec:
       enabled: false
 
     windmill:
-      appReplicas: 1
+      appReplicas: 2
       extraReplicas: 1
       databaseUrlSecretName: "windmill-secrets"
       databaseUrlSecretKey: "DATABASE_URL"
@@ -61,6 +61,15 @@ spec:
             memory: 256Mi
           limits:
             memory: 1Gi
+        affinity:
+          podAntiAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                podAffinityTerm:
+                  labelSelector:
+                    matchLabels:
+                      app: windmill-app
+                  topologyKey: kubernetes.io/hostname
         extraEnv:
           - name: TZ
             value: "America/New_York"
@@ -75,10 +84,20 @@ spec:
 
       workerGroups:
         - name: "default"
-          replicas: 1
+          replicas: 2
           privileged: true
           serviceAccountName: "windmill-worker"
           automountServiceAccountToken: true
+          affinity:
+            podAntiAffinity:
+              preferredDuringSchedulingIgnoredDuringExecution:
+                - weight: 100
+                  podAffinityTerm:
+                    labelSelector:
+                      matchLabels:
+                        app: windmill-workers
+                        workerGroup: default
+                    topologyKey: kubernetes.io/hostname
           resources:
             requests:
               cpu: 200m
@@ -101,6 +120,14 @@ spec:
           extraEnv:
             - name: TZ
               value: "America/New_York"
+            - name: K8S_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: K8S_POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
             - name: VAULT_ADDR
               value: "https://vault.swage:8200"
             - name: VAULT_CACERT

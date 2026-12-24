@@ -73,6 +73,7 @@ resources:
   - uptime-kuma-helm.yaml
   # windmill
   - windmill/windmill-namespace.yaml
+  - windmill/windmill-k8s-rbac.yaml
   - windmill/windmill-external-secret.yaml
   - windmill/windmill-obsidian-storage.yaml
   - windmill/windmill-helm.yaml
