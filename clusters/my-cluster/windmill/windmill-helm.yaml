@@ -89,10 +89,15 @@ spec:
             - name: swage-ca-cert
               configMap:
                 name: swage-ca-cert
+            - name: obsidian-vault
+              persistentVolumeClaim:
+                claimName: windmill-obsidian-cephfs-pvc
           volumeMounts:
             - name: swage-ca-cert
               mountPath: /etc/ssl/swage
               readOnly: true
+            - name: obsidian-vault
+              mountPath: /mnt/obsidian
           extraEnv:
             - name: TZ
               value: "America/New_York"
@@ -104,6 +109,10 @@ spec:
               value: "windmill-worker"
             - name: NODE_EXTRA_CA_CERTS
               value: "/etc/ssl/swage/ca.crt"
+            - name: OBSIDIAN_QUEUE_DIR
+              value: "/mnt/obsidian/Hermes Queue"
+            - name: HERMES_API_URL
+              value: "http://hermes.swage:9120"
 
         - name: "native"
           replicas: 1

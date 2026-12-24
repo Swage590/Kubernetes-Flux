@@ -1,0 +1,40 @@
+---
+# Shared CephFS mount of the Obsidian vault synced by the `obsidian-sync` LXC
+# (`/mnt/pve/cephfs/sharedrive/Lab/obsidian`). Mounted RWX into Windmill workers
+# at `/mnt/obsidian` so Obsidian <-> Hermes Kanban scripts read/write directly.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: windmill-obsidian-cephfs-pv
+spec:
+  capacity:
+    storage: 10Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  csi:
+    driver: cephfs.csi.ceph.com
+    volumeHandle: 0001-0024-6f1b27de-7ad8-4953-91e0-a8fe3acec547-0000000000000001-windmill-obsidian
+    nodeStageSecretRef:
+      name: csi-cephfs-sharedrive-secret
+      namespace: default
+    volumeAttributes:
+      clusterID: "6f1b27de-7ad8-4953-91e0-a8fe3acec547"
+      fsName: "cephfs"
+      staticVolume: "true"
+      rootPath: "/sharedrive/Lab/obsidian"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: windmill-obsidian-cephfs-pvc
+  namespace: windmill
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 10Gi
+  volumeName: windmill-obsidian-cephfs-pv

@@ -70,6 +70,7 @@ resources:
   # windmill
   - windmill/windmill-namespace.yaml
   - windmill/windmill-external-secret.yaml
+  - windmill/windmill-obsidian-storage.yaml
   - windmill/windmill-helm.yaml
   # traefik
   - traefik/error-pages.yaml
