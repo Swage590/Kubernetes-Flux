@@ -1,19 +1,18 @@
 # LAN-only pooled llama.cpp inference endpoint (http://llm.swage/v1)
-# Pools RTX-Greed (10.59.20.31, RTX 5070 Ti 16GB, preferred when online/idle)
-# with rtxserver (10.59.20.30, RTX 3060 12GB, always-on baseline).
+# Pools RTX-Greed (10.59.20.31, RTX 5070 Ti 16GB) with rtxserver
+# (10.59.20.30, RTX 3060 12GB) inside a single Traefik ServersLoadBalancer
+# with active HTTP /health probes (5s interval).
 #
-# Requires `providers.kubernetesCRD.allowExternalNameServices: true` in
-# traefik/traefik-helm.yaml so Traefik v3 runs active HTTP /health probes
-# against ExternalName Services and evicts RTX-Greed within ~5-10s when
-# offline or paused for gaming/desktop work.
+# Using a single Service + Endpoints ensures Traefik removes any offline/paused
+# GPU node from the active server ring completely (0% 503s when one node is
+# down, unlike TraefikService weighted WRR which still routes its weight share
+# to an empty child service).
 apiVersion: v1
 kind: Service
 metadata:
-  name: llm-rtx-greed
+  name: llm-pool-svc
   namespace: default
 spec:
-  type: ExternalName
-  externalName: rtx-greed.swage
   ports:
     - name: http
       protocol: TCP
@@ -21,18 +20,17 @@ spec:
       targetPort: 11435
 ---
 apiVersion: v1
-kind: Service
+kind: Endpoints
 metadata:
-  name: llm-rtxserver
+  name: llm-pool-svc
   namespace: default
-spec:
-  type: ExternalName
-  externalName: rtxserver.swage
-  ports:
-    - name: http
-      protocol: TCP
-      port: 11435
-      targetPort: 11435
+subsets:
+  - addresses:
+      - ip: 10.59.20.31
+      - ip: 10.59.20.30
+    ports:
+      - name: http
+        port: 11435
 ---
 apiVersion: traefik.io/v1alpha1
 kind: ServersTransport
@@ -58,37 +56,6 @@ spec:
       - 10.42.0.0/16
 ---
 apiVersion: traefik.io/v1alpha1
-kind: TraefikService
-metadata:
-  name: llm-pool
-  namespace: default
-spec:
-  weighted:
-    services:
-      - kind: Service
-        name: llm-rtx-greed
-        port: 11435
-        scheme: http
-        weight: 4
-        serversTransport: llm-transport
-        healthCheck:
-          path: /health
-          interval: 5s
-          timeout: 2s
-          status: 200
-      - kind: Service
-        name: llm-rtxserver
-        port: 11435
-        scheme: http
-        weight: 1
-        serversTransport: llm-transport
-        healthCheck:
-          path: /health
-          interval: 5s
-          timeout: 2s
-          status: 200
----
-apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
   name: llm-pool-route
@@ -103,6 +70,13 @@ spec:
         - name: llm-lan-only
           namespace: default
       services:
-        - kind: TraefikService
-          name: llm-pool
-          namespace: default
+        - kind: Service
+          name: llm-pool-svc
+          port: 11435
+          scheme: http
+          serversTransport: llm-transport
+          healthCheck:
+            path: /health
+            interval: 5s
+            timeout: 2s
+            status: 200
