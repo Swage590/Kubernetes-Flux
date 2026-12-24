@@ -1,12 +1,11 @@
 # LAN-only pooled llama.cpp inference endpoint (http://llm.swage/v1)
 # Pools RTX-Greed (10.59.20.31, RTX 5070 Ti 16GB) with rtxserver
-# (10.59.20.30, RTX 3060 12GB) inside a single Traefik ServersLoadBalancer
-# with active HTTP /health probes (5s interval).
+# (10.59.20.30, RTX 3060 12GB) in a single Service + Endpoints backed by
+# Traefik's Retry middleware + short dialTimeout (2s).
 #
-# Using a single Service + Endpoints ensures Traefik removes any offline/paused
-# GPU node from the active server ring completely (0% 503s when one node is
-# down, unlike TraefikService weighted WRR which still routes its weight share
-# to an empty child service).
+# Whenever either node is offline or paused for gaming, Traefik's retry
+# middleware transparently fails over to the surviving GPU node on the same
+# HTTP request (0% 503s to callers).
 apiVersion: v1
 kind: Service
 metadata:
@@ -39,7 +38,7 @@ metadata:
   namespace: default
 spec:
   forwardingTimeouts:
-    dialTimeout: 5s
+    dialTimeout: 2s
     # Long timeout for 100K+ prompt prefills and extended Qwen4 reasoning turns
     responseHeaderTimeout: 900s
     idleConnTimeout: 120s
@@ -56,6 +55,16 @@ spec:
       - 10.42.0.0/16
 ---
 apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: llm-retry
+  namespace: default
+spec:
+  retry:
+    attempts: 4
+    initialInterval: 50ms
+---
+apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
   name: llm-pool-route
@@ -69,14 +78,11 @@ spec:
       middlewares:
         - name: llm-lan-only
           namespace: default
+        - name: llm-retry
+          namespace: default
       services:
         - kind: Service
           name: llm-pool-svc
           port: 11435
           scheme: http
           serversTransport: llm-transport
-          healthCheck:
-            path: /health
-            interval: 5s
-            timeout: 2s
-            status: 200
