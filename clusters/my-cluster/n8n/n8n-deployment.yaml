@@ -70,7 +70,7 @@ spec:
               value: "1"
             - name: NODE_ENV
               value: "production"
-            - name: WEBHOOK_URL
+            - name: N8N_WEBHOOK_URL
               value: "https://n8n.swages.net/"
             - name: GENERIC_TIMEZONE
               value: "America/New_York"
