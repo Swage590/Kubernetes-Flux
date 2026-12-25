@@ -33,7 +33,10 @@ spec:
         name: windmill
         namespace: windmill
   values:
-    # External PostgreSQL 17 on tavern (10.59.20.7:5432) with daily backups
+    # External PostgreSQL 17 on the dedicated `postgres` LXC (postgres.swage,
+    # 10.59.20.11:5432) with daily pg_dumpall backups (Phase 3B). DATABASE_URL
+    # host is updated in Vault `kv/homelab/windmill` at cutover; ESO syncs it
+    # into `windmill-secrets` — no credentials in Git.
     postgresql:
       enabled: false
 

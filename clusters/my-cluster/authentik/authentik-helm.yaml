@@ -59,14 +59,17 @@ spec:
       error_reporting:
         enabled: false
         send_pii: false
-      # External PostgreSQL running on `tavern` (managed by HomeLab-Infrastructure Ansible `data` role)
+      # External PostgreSQL 17 on the dedicated `postgres` LXC (postgres.swage,
+      # 10.59.20.11) — native PGDG cluster managed by HomeLab-Infrastructure
+      # Ansible `roles/postgres` (Phase 3B; migrated off tavern's Docker stack).
       postgresql:
-        host: "10.59.20.7"
+        host: "postgres.swage"
         name: "authentik"
         user: "authentik"
         port: 5432
 
-    # In-cluster PostgreSQL disabled; database + daily backups live on tavern (10.59.20.7:5432)
+    # In-cluster PostgreSQL disabled; database + daily pg_dumpall backups live
+    # on postgres.swage (10.59.20.11:5432, /mnt/backups via CephFS mp0)
     postgresql:
       enabled: false
 
