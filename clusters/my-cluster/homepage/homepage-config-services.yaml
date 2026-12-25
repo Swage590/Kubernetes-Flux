@@ -100,7 +100,7 @@ data:
           description: LXC — SMTP Relay to Discord Webhook Service
           icon: mdi-email-fast-outline
           ping: 10.59.20.15
-      - Tavern:
+      - op-connect:
           description: HA VM — 1Password Connect (2 vCPU, 2GB RAM)
           icon: /icons/ubuntu_mascot.png
           ping: 10.59.20.7
