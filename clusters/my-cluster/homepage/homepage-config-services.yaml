@@ -56,34 +56,58 @@ data:
       - Ceph Storage:
           description: Distributed Block (RBD) & Filesystem (CephFS) Cluster Storage
           icon: ceph.png
-      - MariaDB:
-          description: Primary Database Server with Daily Automated Backups
-          icon: /icons/mariadb_favicon.ico
-          ping: 10.59.20.7
-      - Adminer:
-          description: Database Manager Web UI
-          href: http://tavern.swage:8085
-          icon: /icons/adminer_favicon.ico
-          ping: 10.59.20.7
-      - Step-CA:
-          description: Internal ACME Certificate Authority
-          icon: step-ca.png
-          ping: 10.59.20.7
-      - Nginx Load Balancer:
-          description: K3s Control Plane API Load Balancer (Port 6443)
-          icon: nginx.png
-          ping: 10.59.20.7
-      - Samba SMB Server:
-          description: CephFS Sharedrive SMB Share hosted on Storehouse
-          icon: samba.png
-          ping: 10.59.20.20
       - Watchtower:
           description: Automated Nightly Container Updates with Discord Notifications
           icon: watchtower.png
-      - SMTP2Webhook:
-          description: Local SMTP Relay to Discord Webhook Service
+    - Compute:
+      - Shadow-Knight:
+          description: K3s Master Node 1 (Pinned to Knight - 2 vCPU, 8GB RAM)
+          icon: k3s.png
+          ping: 10.59.20.221
+      - Shadow-Warrior:
+          description: K3s Master Node 2 (Pinned to Warrior - 2 vCPU, 8GB RAM)
+          icon: k3s.png
+          ping: 10.59.20.222
+      - Shadow-Paladin:
+          description: K3s Master Node 3 (Pinned to Paladin - 2 vCPU, 8GB RAM)
+          icon: k3s.png
+          ping: 10.59.20.223
+      - Shadow-Barbarian:
+          description: K3s Worker Node 1 (Pinned to Barbarian - 2 vCPU, 8GB RAM)
+          icon: k3s.png
+          ping: 10.59.20.224
+      - k3s-lb:
+          description: LXC — K3s Control Plane API Load Balancer (nginx :6443)
+          icon: k3s.png
+          ping: 10.59.20.10
+      - postgres:
+          description: LXC — PostgreSQL 17 (Authentik & Windmill databases)
+          icon: mdi-elephant
+          ping: 10.59.20.11
+      - obsidian-sync:
+          description: LXC — Obsidian Vault Sync to CephFS (15s timer)
+          icon: mdi-note-text-outline
+          ping: 10.59.20.12
+      - mariadb:
+          description: LXC — MariaDB 11.8 (k3s datastore, BookStack, PhotoPrism, Uptime Kuma)
+          icon: /icons/mariadb_favicon.ico
+          ping: 10.59.20.13
+      - Hermes:
+          description: VM — Hermes Agent Management Plane (gateway + webapp :9120)
+          icon: mdi-robot-outline
+          ping: 10.59.20.14
+      - smtp:
+          description: LXC — SMTP Relay to Discord Webhook Service
           icon: mdi-email-fast-outline
-          ping: 10.59.20.5
+          ping: 10.59.20.15
+      - Tavern:
+          description: HA VM — 1Password Connect (2 vCPU, 2GB RAM)
+          icon: /icons/ubuntu_mascot.png
+          ping: 10.59.20.7
+      - Storehouse:
+          description: LXC (CT 100) — CephFS Sharedrive SMB/Samba Share (2 vCPU, 512MB RAM, 4GB disk)
+          icon: samba.png
+          ping: 10.59.20.20
     - Physical Hardware:
       - Knight:
           description: Proxmox VE & Ceph Monitor Node 1
@@ -120,32 +144,3 @@ data:
       - Ubiquiti 16 Port Switch:
           description: 1gbps backbone switch providing ethernet to the house and PoE for cameras/doorbells
           icon: /icons/flex.png
-    - Virtual Machines:
-      - Shadow-Knight:
-          description: K3s Master Node 1 (Pinned to Knight - 2 vCPU, 8GB RAM)
-          icon: k3s.png
-          ping: 10.59.20.221
-      - Shadow-Warrior:
-          description: K3s Master Node 2 (Pinned to Warrior - 2 vCPU, 8GB RAM)
-          icon: k3s.png
-          ping: 10.59.20.222
-      - Shadow-Paladin:
-          description: K3s Master Node 3 (Pinned to Paladin - 2 vCPU, 8GB RAM)
-          icon: k3s.png
-          ping: 10.59.20.223
-      - Shadow-Barbarian:
-          description: K3s Worker Node 1 (Pinned to Barbarian - 2 vCPU, 8GB RAM)
-          icon: k3s.png
-          ping: 10.59.20.224
-      - Prince:
-          description: General Purpose HA VM (2 vCPU, 8GB RAM — pending retirement)
-          icon: /icons/ubuntu_mascot.png
-          ping: 10.59.20.5
-      - Tavern:
-          description: Data & Core Services HA VM running MariaDB, Step-CA, and Nginx LB (2 vCPU, 8GB RAM)
-          icon: /icons/mariadb_favicon.ico
-          ping: 10.59.20.7
-      - Storehouse:
-          description: Storage HA VM serving CephFS Sharedrive over SMB/Samba (2 vCPU, 2GB RAM)
-          icon: samba.png
-          ping: 10.59.20.20
