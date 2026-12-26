@@ -107,7 +107,7 @@ data:
     - Compute:
       - Shadow-Knight:
           description: K3s Master Node 1 (Pinned to Knight - 2 vCPU, 8GB RAM)
-          icon: k3s.png
+          icon: /theme/icons/host-shadow-knight.png
           ping: 10.59.20.221
       - Shadow-Warrior:
           description: K3s Master Node 2 (Pinned to Warrior - 2 vCPU, 8GB RAM)
