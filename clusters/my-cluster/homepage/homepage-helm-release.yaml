@@ -90,6 +90,9 @@ spec:
       - name: images-storage
         persistentVolumeClaim:
           claimName: homepage-images-cephfs-pvc
+      - name: theme-active
+        persistentVolumeClaim:
+          claimName: themes-active-cephfs-pvc
 
     volumeMounts:
       - name: homepage-config-bookmarks
@@ -115,3 +118,6 @@ spec:
         mountPath: /app/public/icons
       - name: images-storage
         mountPath: /app/public/images
+      - name: theme-active
+        mountPath: /app/public/theme
+        readOnly: true

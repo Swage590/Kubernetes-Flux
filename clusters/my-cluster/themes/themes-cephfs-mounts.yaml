@@ -1,0 +1,78 @@
+---
+# Shared read-only CephFS mounts of `/sharedrive/Lab/themes/active` built by
+# `~/homelab-themes/build-and-sync.sh`. Consumed by Homepage, theme-assets,
+# Traefik error-pages (`default` namespace) and Authentik (`authentik` namespace).
+
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: themes-active-default-cephfs-pv
+spec:
+  capacity:
+    storage: 5Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  csi:
+    driver: cephfs.csi.ceph.com
+    volumeHandle: 0001-0024-6f1b27de-7ad8-4953-91e0-a8fe3acec547-0000000000000001-themes-active-default
+    nodeStageSecretRef:
+      name: csi-cephfs-sharedrive-secret
+      namespace: default
+    volumeAttributes:
+      clusterID: "6f1b27de-7ad8-4953-91e0-a8fe3acec547"
+      fsName: "cephfs"
+      staticVolume: "true"
+      rootPath: "/sharedrive/Lab/themes/active"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: themes-active-cephfs-pvc
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 5Gi
+  volumeName: themes-active-default-cephfs-pv
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: themes-active-authentik-cephfs-pv
+spec:
+  capacity:
+    storage: 5Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  csi:
+    driver: cephfs.csi.ceph.com
+    volumeHandle: 0001-0024-6f1b27de-7ad8-4953-91e0-a8fe3acec547-0000000000000001-themes-active-authentik
+    nodeStageSecretRef:
+      name: csi-cephfs-sharedrive-secret
+      namespace: default
+    volumeAttributes:
+      clusterID: "6f1b27de-7ad8-4953-91e0-a8fe3acec547"
+      fsName: "cephfs"
+      staticVolume: "true"
+      rootPath: "/sharedrive/Lab/themes/active"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: themes-active-authentik-cephfs-pvc
+  namespace: authentik
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 5Gi
+  volumeName: themes-active-authentik-cephfs-pv

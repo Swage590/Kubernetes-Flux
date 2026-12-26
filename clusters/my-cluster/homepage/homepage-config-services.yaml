@@ -2,10 +2,16 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: homepage-config-services
-  namespace: default # Make sure to use the correct namespace
+  namespace: default
 data:
   services.yaml: |
     - Websites & Services:
+      - Authentik:
+          app: authentik-server
+          description: Single Sign-On & Identity Provider
+          href: https://auth.swages.net
+          icon: authentik.png
+          namespace: authentik
       - Swage's Blog:
           app: swages-blog
           description: Personal Blog & Website
@@ -41,6 +47,45 @@ data:
           href: https://ha.swages.net
           icon: /icons/home_assistant_favicon.ico
           ping: 10.59.30.12
+      - Emby:
+          description: Media Server
+          href: https://emby.swages.net
+          icon: emby.png
+          ping: 10.59.20.30
+      - Radarr:
+          description: Movie Collection Manager
+          href: https://radarr.swages.net
+          icon: radarr.png
+      - Sonarr:
+          description: TV Series Collection Manager
+          href: https://sonarr.swages.net
+          icon: sonarr.png
+      - Prowlarr:
+          description: Indexer Manager
+          href: https://prowlarr.swages.net
+          icon: prowlarr.png
+      - qBittorrent:
+          description: Download Client (rtxserver)
+          href: http://rtxserver.swage:8080
+          icon: qbittorrent.png
+      - Cleanuparr:
+          description: Queue & Media Cleanup Automation
+          href: http://rtxserver.swage:11011
+          icon: mdi-broom
+      - Hermes:
+          description: AI Management Plane & Kanban
+          href: https://hermes.swages.net
+          icon: mdi-robot-outline
+          ping: 10.59.20.14
+      - HashiCorp Vault:
+          description: Secrets, PKI & SSH CA (Raft HA VIP)
+          href: https://vault.swage:8200/ui/
+          icon: vault.png
+          ping: 10.59.20.230
+      - LLM Pool:
+          description: Pooled llama.cpp Inference (rtxserver + RTX-Greed)
+          href: http://llm.swage
+          icon: mdi-brain
     - Backend:
       - Traefik:
           app: traefik
@@ -76,6 +121,28 @@ data:
           description: K3s Worker Node 1 (Pinned to Barbarian - 2 vCPU, 8GB RAM)
           icon: k3s.png
           ping: 10.59.20.224
+      - Vault-1:
+          description: VM — HashiCorp Vault Raft Node 1 (Keepalived prio 110)
+          icon: vault.png
+          ping: 10.59.20.231
+      - Vault-2:
+          description: VM — HashiCorp Vault Raft Node 2 (Keepalived prio 100)
+          icon: vault.png
+          ping: 10.59.20.232
+      - Vault-3:
+          description: VM — HashiCorp Vault Raft Node 3 (Keepalived prio 90)
+          icon: vault.png
+          ping: 10.59.20.233
+      - IPA-1:
+          description: VM — FreeIPA Identity Server 1 (Rocky 10)
+          href: https://ipa-1.id.swages.net
+          icon: mdi-shield-account-outline
+          ping: 10.59.20.241
+      - IPA-2:
+          description: VM — FreeIPA Identity Replica 2 (Rocky 10)
+          href: https://ipa-2.id.swages.net
+          icon: mdi-shield-account-outline
+          ping: 10.59.20.242
       - k3s-lb:
           description: LXC — K3s Control Plane API Load Balancer (nginx :6443)
           icon: k3s.png
@@ -92,17 +159,13 @@ data:
           description: LXC — MariaDB 11.8 (k3s datastore, BookStack, PhotoPrism, Uptime Kuma)
           icon: /icons/mariadb_favicon.ico
           ping: 10.59.20.13
-      - Hermes:
-          description: VM — Hermes Agent Management Plane (gateway + webapp :9120)
-          icon: mdi-robot-outline
-          ping: 10.59.20.14
       - smtp:
           description: LXC — SMTP Relay to Discord Webhook Service
           icon: mdi-email-fast-outline
           ping: 10.59.20.15
       - op-connect:
           description: HA VM — 1Password Connect (2 vCPU, 2GB RAM)
-          icon: /icons/ubuntu_mascot.png
+          icon: onepassword.png
           ping: 10.59.20.7
       - Storehouse:
           description: LXC (CT 100) — CephFS Sharedrive SMB/Samba Share (2 vCPU, 512MB RAM, 4GB disk)
@@ -129,6 +192,10 @@ data:
           href: https://barbarian.swage:8006/
           icon: proxmox.png
           ping: 10.59.20.24
+      - rtxserver:
+          description: Media/Servarr Host & RTX 3060 llama.cpp Worker
+          icon: mdi-server
+          ping: 10.59.20.30
       - Home Assistant Host:
           description: Dedicated Dell MFF Mini PC running Home Assistant OS
           href: https://ha.swages.net

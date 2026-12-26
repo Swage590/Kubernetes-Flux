@@ -2,11 +2,15 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: homepage-config-settings
-  namespace: default # Make sure to use the correct namespace
+  namespace: default
 data:
   settings.yaml: |
     cardBlur: md
     color: green
+    # Once `~/homelab-themes/build-and-sync.sh` has published artwork to CephFS active/,
+    # flip background & favicon to:
+    #   background: /theme/backdrops/homepage-bg.webp
+    #   favicon: /theme/brand/favicon-512.png
     background: /images/mini-rack.jpg
     favicon: /images/favicon.png
     layout:
@@ -16,11 +20,11 @@ data:
       - Backend:
           columns: 4
           style: row
+      - Compute:
+          columns: 4
+          style: row
       - Physical Hardware:
           columns: 3
-          style: row
-      - Virtual Machines:
-          columns: 4
           style: row
     theme: dark
     title: Swage's Homepage

@@ -31,6 +31,11 @@ spec:
       kubernetesCRD:
         allowExternalNameServices: true
 
+    ports:
+      websecure:
+        middlewares:
+          - default-gateway-error-pages-middleware@kubernetescrd
+
     service:
       annotations:
         metallb.universe.tf/loadBalancerIPs: 10.59.20.70

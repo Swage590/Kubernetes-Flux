@@ -53,6 +53,18 @@ spec:
         # Trust Traefik & k3s pod/service CIDRs so Authentik records real client IPs
         - name: AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS
           value: "10.42.0.0/16,10.43.0.0/16,10.59.0.0/16"
+      volumes:
+        - name: theme-active
+          persistentVolumeClaim:
+            claimName: themes-active-authentik-cephfs-pvc
+      volumeMounts:
+        - name: theme-active
+          mountPath: /media/public/theme
+          readOnly: true
+
+    blueprints:
+      configMaps:
+        - authentik-branding-blueprint
 
     authentik:
       log_level: info

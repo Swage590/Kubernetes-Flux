@@ -1,0 +1,45 @@
+---
+# Declarative Authentik branding blueprint mounted via `blueprints.configMaps`.
+# Applies the Expedition dark-charcoal/emerald/gold theme to `auth.swages.net`.
+# Once `~/homelab-themes/build-and-sync.sh` has published artwork into
+# `/mnt/sharedrive/Lab/themes/active`, uncomment the logo/favicon/background
+# lines below to activate the custom Gemini artwork across all Authentik flows.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authentik-branding-blueprint
+  namespace: authentik
+data:
+  expedition-branding.yaml: |
+    version: 1
+    metadata:
+      name: Expedition Homelab Branding
+      labels:
+        blueprints.goauthentik.io/instantiate: "true"
+    entries:
+      - model: authentik_brands.brand
+        state: present
+        identifiers:
+          domain: "auth.swages.net"
+        attrs:
+          branding_title: "The Expedition"
+          # Uncomment once brand & backdrop images are published to CephFS active/:
+          # branding_logo: "/media/public/theme/brand/crest-wide.png"
+          # branding_favicon: "/media/public/theme/brand/favicon-512.png"
+          # branding_default_flow_background: "/media/public/theme/backdrops/authentik-login.webp"
+          branding_custom_css: |
+            :root {
+              --ak-global--BackgroundColor--dark-100: #16191D;
+              --ak-global--BackgroundColor--dark-200: #1E2228;
+              --ak-accent: #3BA87A;
+              --pf-v5-global--primary-color--100: #3BA87A;
+              --pf-v5-global--primary-color--200: #5FD49E;
+              --pf-v5-global--link--Color: #D8A657;
+            }
+            .pf-c-login__main,
+            .pf-v5-c-login__main {
+              background-color: rgba(22, 25, 29, 0.84) !important;
+              backdrop-filter: blur(12px);
+              border: 1px solid rgba(216, 166, 87, 0.22);
+              border-radius: 14px;
+            }

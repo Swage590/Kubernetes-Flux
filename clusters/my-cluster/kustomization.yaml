@@ -25,6 +25,7 @@ resources:
   - Photoprism/photoprism-ingress.yaml
   - Photoprism/photoprism.yaml
   # authentik
+  - authentik/authentik-branding-blueprint.yaml
   - authentik/authentik-helm.yaml
   - authentik/authentik-middleware.yaml
   - authentik/authentik-namespace.yaml
@@ -76,6 +77,9 @@ resources:
   - windmill/windmill-external-secret.yaml
   - windmill/windmill-obsidian-storage.yaml
   - windmill/windmill-helm.yaml
+  # themes (CephFS active theme mounts + static asset server)
+  - themes/themes-cephfs-mounts.yaml
+  - themes/theme-assets-server.yaml
   # traefik
   - traefik/error-pages.yaml
   - traefik/tlsstore.yaml
