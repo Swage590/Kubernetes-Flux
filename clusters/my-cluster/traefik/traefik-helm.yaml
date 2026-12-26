@@ -33,12 +33,13 @@ spec:
 
     ports:
       websecure:
-        middlewares:
-          - default-gateway-error-pages-middleware@kubernetescrd
+        http:
+          middlewares:
+            - default-gateway-error-pages-middleware@kubernetescrd
 
     service:
       annotations:
-        metallb.universe.tf/loadBalancerIPs: 10.59.20.70
+        metallb.io/loadBalancerIPs: 10.59.20.70
       spec:
         type: LoadBalancer
 
