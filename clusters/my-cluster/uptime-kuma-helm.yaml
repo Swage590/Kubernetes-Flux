@@ -96,28 +96,7 @@ spec:
     - websecure
   routes:
     # Public status pages, status-page APIs, badges, push monitors, and static assets
-    - match: >-
-        Host(`status.swages.net`) && (
-          Path(`/`) ||
-          Path(`/status`) ||
-          Path(`/status-page`) ||
-          PathPrefix(`/status/`) ||
-          PathPrefix(`/api/status-page/`) ||
-          Path(`/api/entry-page`) ||
-          PathPrefix(`/api/badge/`) ||
-          PathPrefix(`/api/push/`) ||
-          PathPrefix(`/assets/`) ||
-          PathPrefix(`/upload/`) ||
-          Path(`/favicon.ico`) ||
-          Path(`/icon.svg`) ||
-          Path(`/icon.png`) ||
-          Path(`/icon-192x192.png`) ||
-          Path(`/icon-512x512.png`) ||
-          Path(`/apple-touch-icon.png`) ||
-          Path(`/manifest.json`) ||
-          Path(`/serviceWorker.js`) ||
-          Path(`/robots.txt`)
-        )
+    - match: Host(`status.swages.net`) && (Path(`/`) || Path(`/status`) || Path(`/status-page`) || PathPrefix(`/status/`) || PathPrefix(`/api/status-page/`) || Path(`/api/entry-page`) || PathPrefix(`/api/badge/`) || PathPrefix(`/api/push/`) || PathPrefix(`/assets/`) || PathPrefix(`/upload/`) || Path(`/favicon.ico`) || Path(`/icon.svg`) || Path(`/icon.png`) || Path(`/icon-192x192.png`) || Path(`/icon-512x512.png`) || Path(`/apple-touch-icon.png`) || Path(`/manifest.json`) || Path(`/serviceWorker.js`) || Path(`/robots.txt`))
       kind: Rule
       priority: 20
       services:
