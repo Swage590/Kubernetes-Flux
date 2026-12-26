@@ -22,8 +22,8 @@ data:
         target: _blank
     - openmeteo:
         cache: 5
-        label: Home
-        latitude: 35.70897768322011
-        longitude: -79.03597575118353
+        label: Blacksburg, VA
+        latitude: 37.23
+        longitude: -80.41
         timezone: America/New_York
         units: imperial

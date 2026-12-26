@@ -15,7 +15,7 @@ spec:
     enableRbac: true
     env:
       - name: LOG_LEVEL
-        value: debug
+        value: info
       - name: PORT
         value: "3000"
       - name: TZ
@@ -38,7 +38,6 @@ spec:
         kubernetes.io/ingress.class: traefik
         traefik.ingress.kubernetes.io/router.entrypoints: websecure
         traefik.ingress.kubernetes.io/router.tls: "true"
-        traefik.ingress.kubernetes.io/router.middlewares: default-authentik-forwardauth@kubernetescrd
       hosts:
       - host: homepage.swages.net
         paths:

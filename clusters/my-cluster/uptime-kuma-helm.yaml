@@ -80,20 +80,62 @@ spec:
     extraVolumes: []
     extraVolumeMounts: []
 
+    # Routing is managed by the split Traefik IngressRoute below (public status
+    # pages + badges + push webhooks unguarded; default-deny Authentik ForwardAuth
+    # on /dashboard, /socket.io, /metrics, and all other admin routes).
     ingress:
-      enabled: true
-      className: traefik
-      annotations:
-        kubernetes.io/ingress.class: traefik
-        traefik.ingress.kubernetes.io/router.entrypoints: websecure
-        traefik.ingress.kubernetes.io/router.tls: "true"
-        traefik.ingress.kubernetes.io/router.middlewares: default-authentik-forwardauth@kubernetescrd
-      extraLabels: {}
-      hosts:
-        - host: status.swages.net
-          paths:
-            - path: /
-              pathType: Prefix
+      enabled: false
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: uptime-kuma-route
+  namespace: default
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    # Public status pages, status-page APIs, badges, push monitors, and static assets
+    - match: >-
+        Host(`status.swages.net`) && (
+          Path(`/`) ||
+          Path(`/status`) ||
+          Path(`/status-page`) ||
+          PathPrefix(`/status/`) ||
+          PathPrefix(`/api/status-page/`) ||
+          Path(`/api/entry-page`) ||
+          PathPrefix(`/api/badge/`) ||
+          PathPrefix(`/api/push/`) ||
+          PathPrefix(`/assets/`) ||
+          PathPrefix(`/upload/`) ||
+          Path(`/favicon.ico`) ||
+          Path(`/icon.svg`) ||
+          Path(`/icon.png`) ||
+          Path(`/icon-192x192.png`) ||
+          Path(`/icon-512x512.png`) ||
+          Path(`/apple-touch-icon.png`) ||
+          Path(`/manifest.json`) ||
+          Path(`/serviceWorker.js`) ||
+          Path(`/robots.txt`)
+        )
+      kind: Rule
+      priority: 20
+      services:
+        - kind: Service
+          name: uptime-kuma
+          port: 3001
+    # Default-deny catch-all: guards /dashboard, /socket.io, /metrics, /settings, etc.
+    - match: Host(`status.swages.net`)
+      kind: Rule
+      priority: 10
+      middlewares:
+        - name: authentik-forwardauth
+          namespace: default
+      services:
+        - kind: Service
+          name: uptime-kuma
+          port: 3001
+  tls: {}
 ---
 apiVersion: notification.toolkit.fluxcd.io/v1beta3
 kind: Alert
@@ -105,11 +147,10 @@ spec:
     name: discord-flux-chan
   eventSeverity: info
   eventSources:
-  - kind: HelmRepository
-    name: uptime-kuma
-  - kind: HelmChart
-    name: default-uptime-kuma
-  - kind: HelmRelease
-    name: uptime-kuma
-    namespace: default
- 
+    - kind: HelmRepository
+      name: uptime-kuma
+    - kind: HelmChart
+      name: default-uptime-kuma
+    - kind: HelmRelease
+      name: uptime-kuma
+      namespace: default
