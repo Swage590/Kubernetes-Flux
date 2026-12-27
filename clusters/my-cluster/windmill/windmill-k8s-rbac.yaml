@@ -57,3 +57,30 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
   name: windmill-self-handoff
+---
+# Least-privilege RBAC for `f/hermes/gpu_pool_controller` to evict offline GPU
+# nodes from `default/llm-pool-svc` Endpoints so Traefik never hits dead IPs.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: windmill-llm-pool-endpoints
+  namespace: default
+rules:
+  - apiGroups: [""]
+    resources: ["endpoints"]
+    resourceNames: ["llm-pool-svc"]
+    verbs: ["get", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: windmill-llm-pool-endpoints
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: windmill-worker
+    namespace: windmill
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: windmill-llm-pool-endpoints
