@@ -1,33 +1,35 @@
 # LAN-only pooled llama.cpp inference endpoint (http://llm.swage/v1)
-# Pools RTX-Greed (10.59.20.31, RTX 5070 Ti 16GB) with rtxserver
-# (10.59.20.30, RTX 3060 12GB) in a single Service + Endpoints backed by:
-#   - Active HTTP `/health` probing (evicts offline/gaming nodes without dial stalls)
-#   - Power-of-Two-Choices (`p2c`) load balancing (prefers the less-loaded healthy GPU)
-#   - Retry middleware + short dialTimeout (2s) as an immediate failover safety net
+# Pools RTX-Greed (rtx-greed.swage / 10.59.20.31, RTX 5070 Ti 16GB) with
+# rtxserver (rtxserver.swage / 10.59.20.30, RTX 3060 12GB) via two Kubernetes
+# ExternalName Services so Traefik v3 can run active HTTP `/health` checks on
+# each GPU node independently (Traefik only permits `healthCheck` on
+# ExternalName services), backed by `llm-retry` + short dialTimeout (2s) as an
+# immediate failover safety net.
 apiVersion: v1
 kind: Service
 metadata:
-  name: llm-pool-svc
+  name: llm-rtx-greed-svc
   namespace: default
 spec:
+  type: ExternalName
+  externalName: rtx-greed.swage
   ports:
     - name: http
       protocol: TCP
       port: 11435
-      targetPort: 11435
 ---
 apiVersion: v1
-kind: Endpoints
+kind: Service
 metadata:
-  name: llm-pool-svc
+  name: llm-rtxserver-svc
   namespace: default
-subsets:
-  - addresses:
-      - ip: 10.59.20.31
-      - ip: 10.59.20.30
-    ports:
-      - name: http
-        port: 11435
+spec:
+  type: ExternalName
+  externalName: rtxserver.swage
+  ports:
+    - name: http
+      protocol: TCP
+      port: 11435
 ---
 apiVersion: traefik.io/v1alpha1
 kind: ServersTransport
@@ -80,9 +82,22 @@ spec:
           namespace: default
       services:
         - kind: Service
-          name: llm-pool-svc
+          name: llm-rtx-greed-svc
           port: 11435
           scheme: http
+          weight: 1
+          strategy: p2c
+          healthCheck:
+            path: /health
+            interval: 10s
+            timeout: 2s
+            status: 200
+          serversTransport: llm-transport
+        - kind: Service
+          name: llm-rtxserver-svc
+          port: 11435
+          scheme: http
+          weight: 1
           strategy: p2c
           healthCheck:
             path: /health
