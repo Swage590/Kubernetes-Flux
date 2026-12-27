@@ -1,11 +1,9 @@
 # LAN-only pooled llama.cpp inference endpoint (http://llm.swage/v1)
 # Pools RTX-Greed (10.59.20.31, RTX 5070 Ti 16GB) with rtxserver
-# (10.59.20.30, RTX 3060 12GB) in a single Service + Endpoints backed by
-# Traefik's Retry middleware + short dialTimeout (2s).
-#
-# Whenever either node is offline or paused for gaming, Traefik's retry
-# middleware transparently fails over to the surviving GPU node on the same
-# HTTP request (0% 503s to callers).
+# (10.59.20.30, RTX 3060 12GB) in a single Service + Endpoints backed by:
+#   - Active HTTP `/health` probing (evicts offline/gaming nodes without dial stalls)
+#   - Power-of-Two-Choices (`p2c`) load balancing (prefers the less-loaded healthy GPU)
+#   - Retry middleware + short dialTimeout (2s) as an immediate failover safety net
 apiVersion: v1
 kind: Service
 metadata:
@@ -85,4 +83,10 @@ spec:
           name: llm-pool-svc
           port: 11435
           scheme: http
+          strategy: p2c
+          healthCheck:
+            path: /health
+            interval: 10s
+            timeout: 2s
+            status: 200
           serversTransport: llm-transport
