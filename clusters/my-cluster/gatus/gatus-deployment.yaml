@@ -44,6 +44,30 @@ spec:
           volumeMounts:
             - name: gatus-workdir
               mountPath: /etc/gatus
+        # Wait until gatus-sidecar writes its initial YAML so Gatus never
+        # races with the sidecar inside the same 1-second mtime tick at boot.
+        - name: wait-for-sidecar
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - |
+              for i in $(seq 1 50); do
+                [ -s /etc/gatus/gatus-sidecar.yaml ] && exit 0
+                sleep 0.2
+              done
+              echo "Timed out waiting for /etc/gatus/gatus-sidecar.yaml" >&2
+              exit 1
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: gatus-workdir
+              mountPath: /etc/gatus
+              readOnly: true
       containers:
         - name: gatus
           image: ghcr.io/twin/gatus:v5.38.0
