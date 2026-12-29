@@ -1,0 +1,50 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: gatus-lookout-heartbeat
+  namespace: gatus
+spec:
+  schedule: "*/2 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 30
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: heartbeat
+              image: curlimages/curl:8.11.1
+              env:
+                - name: HEARTBEAT_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: gatus-secrets
+                      key: HEARTBEAT_TOKEN
+              args:
+                - -fsS
+                - --max-time
+                - "10"
+                - -X
+                - POST
+                - -H
+                - "Authorization: Bearer $(HEARTBEAT_TOKEN)"
+                - "http://lookout.swage:8080/api/v1/endpoints/heartbeats_k3s/external?success=true"
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 100
+                capabilities:
+                  drop:
+                    - ALL
+              resources:
+                requests:
+                  cpu: 5m
+                  memory: 16Mi
+                limits:
+                  memory: 64Mi

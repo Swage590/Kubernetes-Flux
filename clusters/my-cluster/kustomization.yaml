@@ -65,6 +65,7 @@ resources:
   - gatus/gatus-rbac.yaml
   - gatus/gatus-config.yaml
   - gatus/gatus-deployment.yaml
+  - gatus/gatus-heartbeat-cronjob.yaml
   - gatus/gatus-ingress.yaml
   # homepage
   - homepage/homepage-cephfs-mounts.yaml
