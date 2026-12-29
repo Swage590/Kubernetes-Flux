@@ -79,7 +79,6 @@ resources:
   - homepage/homepage-helm-release.yaml
   # (root)
   - metallb-helm.yaml
-  - uptime-kuma-helm.yaml
   # windmill
   - windmill/windmill-namespace.yaml
   - windmill/windmill-k8s-rbac.yaml
