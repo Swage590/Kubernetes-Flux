@@ -23,6 +23,23 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: traefik
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: IngressClass
+              name: traefik
+            patch: |
+              - op: add
+                path: /metadata/annotations/gatus.home-operations.com~1endpoint
+                value: |
+                  group: Websites & Services
+                  interval: 1m
+                  conditions:
+                    - "[STATUS] == 200"
+                    - "[CERTIFICATE_EXPIRATION] > 48h"
+                  alerts:
+                    - type: discord
   values:
     commonLabels:
       app: traefik

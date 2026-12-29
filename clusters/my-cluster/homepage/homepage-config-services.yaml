@@ -36,12 +36,12 @@ data:
           href: https://photoprism.swages.net/
           icon: /icons/photoprism_logo.svg
           namespace: default
-      - Uptime Kuma:
-          app: uptime-kuma
-          description: Uptime Monitoring & Warning System
-          href: https://status.swages.net/status/swage
-          icon: /icons/uptime_favicon.svg
-          namespace: default
+      - Status Page (Gatus):
+          app: gatus
+          description: GitOps Uptime Monitoring & Status Portal
+          href: https://status.swages.net
+          icon: /theme/icons/app-uptime-kuma.png
+          namespace: gatus
       - Home Assistant:
           description: Home IoT Hub & Automation System
           href: https://ha.swages.net
@@ -148,7 +148,7 @@ data:
           icon: k3s.png
           ping: 10.59.20.10
       - postgres:
-          description: LXC — PostgreSQL 17 (Authentik & Windmill databases)
+          description: LXC — PostgreSQL 17 (Authentik, Windmill & Gatus databases)
           icon: mdi-elephant
           ping: 10.59.20.11
       - obsidian-sync:
@@ -156,7 +156,7 @@ data:
           icon: mdi-note-text-outline
           ping: 10.59.20.12
       - mariadb:
-          description: LXC — MariaDB 11.8 (k3s datastore, BookStack, PhotoPrism, Uptime Kuma)
+          description: LXC — MariaDB 11.8 (k3s datastore, BookStack, PhotoPrism)
           icon: /icons/mariadb_favicon.ico
           ping: 10.59.20.13
       - smtp:

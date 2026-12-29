@@ -1,0 +1,185 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gatus-config
+  namespace: gatus
+data:
+  config.yaml: |
+    web:
+      port: 8080
+
+    metrics: true
+
+    storage:
+      type: postgres
+      path: "${DATABASE_URL}"
+
+    alerting:
+      discord:
+        webhook-url: "${DISCORD_WEBHOOK_URL}"
+        default-alert:
+          enabled: true
+          failure-threshold: 3
+          success-threshold: 2
+          send-on-resolved: true
+
+    ui:
+      title: "Swage Status"
+      header: "Swage Homelab Status"
+      description: "Live health & uptime status for Swage's Expedition Homelab"
+      logo: "https://assets.swages.net/icons/app-uptime-kuma.webp"
+      link: "https://swages.net"
+      dark-mode: true
+      buttons:
+        - name: "Homepage"
+          link: "https://swages.net"
+      custom-css: |
+        body, #global {
+          background: linear-gradient(180deg, rgba(18, 21, 24, 0.84) 0%, rgba(18, 21, 24, 0.90) 65%, rgba(18, 21, 24, 0.72) 100%),
+                      url('https://assets.swages.net/backdrops/uptime-kuma-bg.webp') center bottom / cover fixed no-repeat !important;
+          color: #EAE6DF !important;
+        }
+        .endpoint {
+          background-color: rgba(22, 25, 29, 0.86) !important;
+          border: 1px solid rgba(216, 166, 87, 0.22) !important;
+          backdrop-filter: blur(6px);
+        }
+        .endpoint-header {
+          color: #EAE6DF !important;
+        }
+        a {
+          color: #5FD49E;
+        }
+
+  static-endpoints.yaml: |
+    # Static always-on hardware and non-Ingress LAN services.
+    # Client devices (phone, RTX-Greed, x1-carbon) are intentionally excluded.
+    endpoints:
+      # --- Core & Local Services ---
+      - name: "HashiCorp Vault"
+        group: "Core & Local Services"
+        url: "https://vault.swage:8200/v1/sys/health"
+        interval: 1m
+        conditions:
+          - "[STATUS] == any(200, 429, 472, 473)"
+          - "[CERTIFICATE_EXPIRATION] > 48h"
+        alerts:
+          - type: discord
+
+      - name: "LLM Pool"
+        group: "Core & Local Services"
+        url: "http://llm.swage/health"
+        interval: 1m
+        conditions:
+          - "[STATUS] == 200"
+        alerts:
+          - type: discord
+
+      - name: "FreeIPA 1"
+        group: "Core & Local Services"
+        url: "https://ipa-1.id.swages.net/"
+        interval: 1m
+        conditions:
+          - "[STATUS] == 200"
+          - "[CERTIFICATE_EXPIRATION] > 48h"
+        alerts:
+          - type: discord
+            failure-threshold: 4
+
+      - name: "FreeIPA 2"
+        group: "Core & Local Services"
+        url: "https://ipa-2.id.swages.net/"
+        interval: 1m
+        conditions:
+          - "[STATUS] == 200"
+          - "[CERTIFICATE_EXPIRATION] > 48h"
+        alerts:
+          - type: discord
+            failure-threshold: 4
+
+      - name: "qBittorrent"
+        group: "Core & Local Services"
+        url: "http://rtxserver.swage:8080"
+        interval: 1m
+        conditions:
+          - "[STATUS] == 200"
+        alerts:
+          - type: discord
+
+      - name: "Cleanuparr"
+        group: "Core & Local Services"
+        url: "http://rtxserver.swage:11011"
+        interval: 1m
+        conditions:
+          - "[STATUS] == 200"
+        alerts:
+          - type: discord
+
+      # --- Physical Hardware ---
+      - name: "Knight (Proxmox)"
+        group: "Physical Hardware"
+        url: "https://knight.swage:8006/"
+        interval: 1m
+        conditions:
+          - "[STATUS] == 200"
+          - "[CERTIFICATE_EXPIRATION] > 48h"
+        alerts:
+          - type: discord
+
+      - name: "Warrior (Proxmox)"
+        group: "Physical Hardware"
+        url: "https://warrior.swage:8006/"
+        interval: 1m
+        conditions:
+          - "[STATUS] == 200"
+          - "[CERTIFICATE_EXPIRATION] > 48h"
+        alerts:
+          - type: discord
+
+      - name: "Paladin (Proxmox)"
+        group: "Physical Hardware"
+        url: "https://paladin.swage:8006/"
+        interval: 1m
+        conditions:
+          - "[STATUS] == 200"
+          - "[CERTIFICATE_EXPIRATION] > 48h"
+        alerts:
+          - type: discord
+
+      - name: "Barbarian (Proxmox)"
+        group: "Physical Hardware"
+        url: "https://barbarian.swage:8006/"
+        interval: 1m
+        conditions:
+          - "[STATUS] == 200"
+          - "[CERTIFICATE_EXPIRATION] > 48h"
+        alerts:
+          - type: discord
+
+      - name: "rtxserver"
+        group: "Physical Hardware"
+        url: "icmp://10.59.20.30"
+        interval: 1m
+        conditions:
+          - "[CONNECTED] == true"
+        alerts:
+          - type: discord
+
+      - name: "Home Assistant Host"
+        group: "Physical Hardware"
+        url: "icmp://10.59.30.12"
+        interval: 1m
+        conditions:
+          - "[CONNECTED] == true"
+        alerts:
+          - type: discord
+
+      - name: "Ubiquiti Cloud Gateway Max"
+        group: "Physical Hardware"
+        url: "icmp://router.swage"
+        interval: 1m
+        conditions:
+          - "[CONNECTED] == true"
+        alerts:
+          - type: discord

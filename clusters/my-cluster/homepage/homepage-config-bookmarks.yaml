@@ -21,9 +21,9 @@ data:
       - Photoprism:
         - href: https://photoprism.swages.net
           icon: /icons/photoprism_logo.svg
-      - Uptime Kuma:
-        - href: https://status.swages.net/status/swage
-          icon: /icons/uptime_favicon.svg
+      - Status Page:
+        - href: https://status.swages.net
+          icon: /theme/icons/app-uptime-kuma.png
       - Home Assistant:
         - href: https://ha.swages.net
           icon: /icons/home_assistant_favicon.ico

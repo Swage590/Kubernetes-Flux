@@ -30,6 +30,11 @@ metadata:
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.tls: "true"
     traefik.ingress.kubernetes.io/router.middlewares: default-authentik-forwardauth@kubernetescrd
+    gatus.home-operations.com/endpoint: |
+      name: Prowlarr
+      url: http://external-prowlarr.default.svc.cluster.local/ping
+      conditions:
+        - "[STATUS] == 200"
 spec:
   ingressClassName: traefik
   rules:

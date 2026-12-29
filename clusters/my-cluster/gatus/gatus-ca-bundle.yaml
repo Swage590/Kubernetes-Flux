@@ -1,0 +1,22 @@
+---
+# Combined Debian public root CAs + Swage Vault Root/Intermediate CA bundle
+# distributed into the `gatus` namespace so Gatus verifies both Let's Encrypt
+# (*.swages.net) and internal Vault PKI (*.swage, *.id.swages.net) TLS certs
+# without `insecure: true`.
+apiVersion: trust.cert-manager.io/v1alpha1
+kind: Bundle
+metadata:
+  name: swage-combined-ca-bundle
+  namespace: cert-manager
+spec:
+  sources:
+    - useDefaultCAs: true
+    - configMap:
+        name: vault-ca-cert
+        key: ca.crt
+  target:
+    configMap:
+      key: ca-certificates.crt
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: gatus

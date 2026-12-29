@@ -57,6 +57,15 @@ resources:
   - flux-system/flux-system-automation.yaml
   - flux-system/gotk-components.yaml
   - flux-system/gotk-sync.yaml
+  # gatus (GitOps status page replacing Uptime Kuma)
+  - gatus/gatus-namespace.yaml
+  - gatus/gatus-ca-bundle.yaml
+  - gatus/gatus-external-secret.yaml
+  - gatus/gatus-cephfs-storage.yaml
+  - gatus/gatus-rbac.yaml
+  - gatus/gatus-config.yaml
+  - gatus/gatus-deployment.yaml
+  - gatus/gatus-ingress.yaml
   # homepage
   - homepage/homepage-cephfs-mounts.yaml
   - homepage/homepage-config-bookmarks.yaml

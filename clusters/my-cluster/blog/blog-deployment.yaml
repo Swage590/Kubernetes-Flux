@@ -60,7 +60,10 @@ metadata:
     kubernetes.io/ingress.class: traefik
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.tls: "true"
+    gatus.home-operations.com/endpoint: |
+      name: Swage's Blog
 spec:
+  ingressClassName: traefik
   rules:
   - host: blog.swages.net # Replace with your domain
     http:

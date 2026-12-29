@@ -38,6 +38,16 @@ spec:
         kubernetes.io/ingress.class: traefik
         traefik.ingress.kubernetes.io/router.entrypoints: websecure
         traefik.ingress.kubernetes.io/router.tls: "true"
+        gatus.home-operations.com/endpoint: |
+          name: Homepage
+          group: Websites & Services
+          url: https://swages.net
+          interval: 1m
+          conditions:
+            - "[STATUS] == 200"
+            - "[CERTIFICATE_EXPIRATION] > 48h"
+          alerts:
+            - type: discord
       hosts:
       - host: homepage.swages.net
         paths:
