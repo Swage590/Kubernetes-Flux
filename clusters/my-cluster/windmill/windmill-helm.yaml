@@ -190,6 +190,7 @@ spec:
         traefik.ingress.kubernetes.io/router.tls: "true"
         gatus.home-operations.com/endpoint: |
           name: Windmill
+          url: https://windmill.swages.net
 ---
 apiVersion: notification.toolkit.fluxcd.io/v1beta3
 kind: Alert

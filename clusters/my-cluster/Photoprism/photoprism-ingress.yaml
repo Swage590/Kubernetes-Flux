@@ -22,3 +22,6 @@ spec:
             name: photoprism
             port:
               number: 80
+  tls:
+    - hosts:
+        - photoprism.swages.net

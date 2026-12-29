@@ -75,3 +75,6 @@ spec:
             name: swages-blog-service
             port:
               number: 3000
+  tls:
+    - hosts:
+        - blog.swages.net
