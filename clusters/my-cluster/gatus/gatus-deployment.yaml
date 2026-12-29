@@ -19,6 +19,31 @@ spec:
         app: gatus
     spec:
       serviceAccountName: gatus-sidecar
+      initContainers:
+        # Native Kubernetes sidecar (k8s >= 1.29): starts before gatus and keeps
+        # /etc/gatus/gatus-sidecar.yaml atomically synced with cluster Ingresses.
+        - name: gatus-sidecar
+          image: ghcr.io/home-operations/gatus-sidecar:0.6.2
+          restartPolicy: Always
+          args:
+            - --auto-ingress
+            - --default-interval=1m
+            - --output=/etc/gatus/gatus-sidecar.yaml
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: gatus-workdir
+              mountPath: /etc/gatus
       containers:
         - name: gatus
           image: ghcr.io/twin/gatus:v5.38.0
@@ -61,11 +86,15 @@ spec:
             limits:
               memory: 256Mi
           volumeMounts:
+            - name: gatus-workdir
+              mountPath: /etc/gatus
             - name: gatus-config
-              mountPath: /etc/gatus/base
+              mountPath: /etc/gatus/config.yaml
+              subPath: config.yaml
               readOnly: true
-            - name: gatus-auto
-              mountPath: /etc/gatus/auto
+            - name: gatus-config
+              mountPath: /etc/gatus/static-endpoints.yaml
+              subPath: static-endpoints.yaml
               readOnly: true
             - name: gatus-infra
               mountPath: /etc/gatus/infra
@@ -75,34 +104,12 @@ spec:
               subPath: ca-certificates.crt
               readOnly: true
 
-        - name: gatus-sidecar
-          image: ghcr.io/home-operations/gatus-sidecar:0.6.2
-          args:
-            - --auto-ingress
-            - --default-interval=1m
-            - --output=/etc/gatus/auto/gatus-sidecar.yaml
-          securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop:
-                - ALL
-          resources:
-            requests:
-              cpu: 10m
-              memory: 32Mi
-            limits:
-              memory: 128Mi
-          volumeMounts:
-            - name: gatus-auto
-              mountPath: /etc/gatus/auto
-
       volumes:
+        - name: gatus-workdir
+          emptyDir: {}
         - name: gatus-config
           configMap:
             name: gatus-config
-        - name: gatus-auto
-          emptyDir: {}
         - name: gatus-infra
           persistentVolumeClaim:
             claimName: gatus-infra-cephfs-pvc
