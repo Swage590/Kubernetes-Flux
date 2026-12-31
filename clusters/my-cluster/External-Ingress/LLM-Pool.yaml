@@ -1,5 +1,5 @@
 # LAN-only pooled llama.cpp inference endpoint (http://llm.swage/v1)
-# Pools RTX-Greed (10.59.20.31, RTX 5070 Ti 16GB) with rtxserver
+# Pools greed (10.59.20.31, RTX 5070 Ti 16GB) with lust
 # (10.59.20.30, RTX 3060 12GB) in a single Service + Endpoints backed by:
 #   - Power-of-Two-Choices (`p2c`) load balancing (prefers the less-loaded GPU)
 #   - Retry middleware + fast dialTimeout (1s) so failover is transparent (0% 503s)

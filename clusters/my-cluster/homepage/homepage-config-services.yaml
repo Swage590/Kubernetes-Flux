@@ -65,12 +65,12 @@ data:
           href: https://prowlarr.swages.net
           icon: prowlarr.png
       - qBittorrent:
-          description: Download Client (rtxserver)
-          href: http://rtxserver.swage:8080
+          description: Download Client (lust)
+          href: http://lust.swage:8080
           icon: qbittorrent.png
       - Cleanuparr:
           description: Queue & Media Cleanup Automation
-          href: http://rtxserver.swage:11011
+          href: http://lust.swage:11011
           icon: mdi-broom
       - Hermes:
           description: AI Management Plane & Kanban
@@ -83,7 +83,7 @@ data:
           icon: vault.png
           ping: 10.59.20.230
       - LLM Pool:
-          description: Pooled llama.cpp Inference (rtxserver + RTX-Greed)
+          description: Pooled llama.cpp Inference (lust + greed)
           href: http://llm.swage
           icon: mdi-brain
     - Backend:
@@ -192,7 +192,7 @@ data:
           href: https://barbarian.swage:8006/
           icon: proxmox.png
           ping: 10.59.20.24
-      - rtxserver:
+      - lust:
           description: Media/Servarr Host & RTX 3060 llama.cpp Worker
           icon: mdi-server
           ping: 10.59.20.30

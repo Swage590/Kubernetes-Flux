@@ -54,7 +54,7 @@ data:
 
   static-endpoints.yaml: |
     # Static always-on hardware and non-Ingress LAN services.
-    # Client devices (phone, RTX-Greed, x1-carbon) are intentionally excluded.
+    # Client devices (wrath, greed, envy) are intentionally excluded.
     endpoints:
       # --- Core & Local Services ---
       - name: "HashiCorp Vault"
@@ -67,7 +67,7 @@ data:
         alerts:
           - type: discord
 
-      # Alerts disabled: RTX-Greed is intentionally pulled from the pool during
+      # Alerts disabled: greed is intentionally pulled from the pool during
       # image generation / gaming pipelines.
       - name: "LLM Pool"
         group: "Core & Local Services"
@@ -103,7 +103,7 @@ data:
 
       - name: "qBittorrent"
         group: "Core & Local Services"
-        url: "http://rtxserver.swage:8080"
+        url: "http://lust.swage:8080"
         interval: 1m
         conditions:
           - "[STATUS] == 200"
@@ -112,7 +112,7 @@ data:
 
       - name: "Cleanuparr"
         group: "Core & Local Services"
-        url: "http://rtxserver.swage:11011"
+        url: "http://lust.swage:11011"
         interval: 1m
         conditions:
           - "[STATUS] == 200"
@@ -170,7 +170,7 @@ data:
         alerts:
           - type: discord
 
-      - name: "rtxserver"
+      - name: "lust"
         group: "Physical Hardware"
         url: "icmp://10.59.20.30"
         interval: 1m
