@@ -108,6 +108,9 @@ spec:
       FLUXER_APP_WORDMARK_URL: "https://assets.swages.net/brand/crest-wide.png"
       FLUXER_APP_SIGN_IN_BACKDROP_URL: "https://assets.swages.net/backdrops/authentik-login.webp"
       FLUXER_APP_STATUS_PAGE_URL: "https://status.swages.net"
+      # Push notifications: Web Push (VAPID) + Fluxer managed mobile push relay
+      FLUXER_VAPID_EMAIL: "swage@swages.cloud"
+      FLUXER_PUSH_SERVICE_RELAY_CONSENT_ACCEPTED: "true"
 
     resources:
       requests:
