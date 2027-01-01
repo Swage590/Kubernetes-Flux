@@ -131,7 +131,9 @@ spec:
     shmSize: 256Mi
     terminationGracePeriodSeconds: 130
 
-    # Override built-in default avatars (0.png-5.png & neutral/) from CephFS
+    # Override built-in default avatars from CephFS:
+    # - /avatars/{0..5}.png (+ neutral/) for static CDN / notification URLs
+    # - /assets/<hash>.png for Rspack-bundled web app default avatars (0-5 & neutral 0-5)
     extraVolumes:
       - name: custom-avatars
         persistentVolumeClaim:
@@ -140,4 +142,52 @@ spec:
     extraVolumeMounts:
       - name: custom-avatars
         mountPath: /opt/fluxer/current/app/static/avatars
+        readOnly: true
+      - name: custom-avatars
+        subPath: 0.png
+        mountPath: /opt/fluxer/current/app/static/assets/55731d8a820bc13d.png
+        readOnly: true
+      - name: custom-avatars
+        subPath: 1.png
+        mountPath: /opt/fluxer/current/app/static/assets/5b9b0fae9b292620.png
+        readOnly: true
+      - name: custom-avatars
+        subPath: 2.png
+        mountPath: /opt/fluxer/current/app/static/assets/1ade7b97ba42e9e3.png
+        readOnly: true
+      - name: custom-avatars
+        subPath: 3.png
+        mountPath: /opt/fluxer/current/app/static/assets/303631b8bf18468b.png
+        readOnly: true
+      - name: custom-avatars
+        subPath: 4.png
+        mountPath: /opt/fluxer/current/app/static/assets/fad8e8a29dc20a37.png
+        readOnly: true
+      - name: custom-avatars
+        subPath: 5.png
+        mountPath: /opt/fluxer/current/app/static/assets/cab9555d8ab0e47f.png
+        readOnly: true
+      - name: custom-avatars
+        subPath: neutral/0.png
+        mountPath: /opt/fluxer/current/app/static/assets/76826dab026cf0b5.png
+        readOnly: true
+      - name: custom-avatars
+        subPath: neutral/1.png
+        mountPath: /opt/fluxer/current/app/static/assets/673294e84c0618b3.png
+        readOnly: true
+      - name: custom-avatars
+        subPath: neutral/2.png
+        mountPath: /opt/fluxer/current/app/static/assets/244b701b31f00db7.png
+        readOnly: true
+      - name: custom-avatars
+        subPath: neutral/3.png
+        mountPath: /opt/fluxer/current/app/static/assets/f31953b0276509c5.png
+        readOnly: true
+      - name: custom-avatars
+        subPath: neutral/4.png
+        mountPath: /opt/fluxer/current/app/static/assets/8f5f86e0d978a094.png
+        readOnly: true
+      - name: custom-avatars
+        subPath: neutral/5.png
+        mountPath: /opt/fluxer/current/app/static/assets/20d829632824955f.png
         readOnly: true
