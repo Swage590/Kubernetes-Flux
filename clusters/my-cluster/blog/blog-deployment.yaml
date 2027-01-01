@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
       - name: website
-        image: ghcr.io/swage590/blog:25.10.01.01.24.12 # {"$imagepolicy": "flux-system:blog-latest-date-policy"}
+        image: ghcr.io/swage590/blog:27.01.01.14.41.58 # {"$imagepolicy": "flux-system:blog-latest-date-policy"}
         ports:
         - containerPort: 3000
         # Optional: Liveness and Readiness probes
@@ -76,5 +76,5 @@ spec:
             port:
               number: 3000
   tls:
-    - hosts:
-        - blog.swages.net
+  - hosts:
+    - blog.swages.net
