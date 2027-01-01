@@ -96,6 +96,14 @@ spec:
       FLUXER_SSO_ISSUER: "https://auth.swages.net/application/o/fluxer/"
       FLUXER_SSO_CLIENT_ID: "lhOnDdsWoDfYDOOrKx5W49ry8MxFX9Rz9pWIbI4G"
       FLUXER_SSO_ALLOW_PRIVATE_ADDRESSES: "true"
+      FLUXER_SSO_SESSION_LIFETIME_MODE: "inactivity"
+      FLUXER_SSO_SESSION_LIFETIME_DAYS: "30"
+      # Privacy, link embeds & identity hygiene
+      FLUXER_TAG_STYLE: "none"
+      FLUXER_SESSION_IP_RETENTION_DAYS: "30"
+      FLUXER_LAST_ACTIVE_IP_RETENTION_DAYS: "30"
+      FLUXER_UNFURL_HOST_REWRITES: "twitter.com=fxtwitter.com,x.com=fxtwitter.com,reddit.com=rxddit.com,www.reddit.com=rxddit.com,instagram.com=ddinstagram.com,www.instagram.com=ddinstagram.com,tiktok.com=vxtiktok.com,www.tiktok.com=vxtiktok.com"
+      FLUXER_API_UNFURL_IGNORED_HOSTS: "*.swage,auth.swages.net,windmill.swages.net,ipa-1.id.swages.net,ipa-2.id.swages.net"
       # Expedition Branding (served from CephFS active theme via assets.swages.net)
       FLUXER_APP_PRODUCT_NAME: "Expedition Chat"
       FLUXER_PASSKEY_RP_NAME: "Expedition Chat"
