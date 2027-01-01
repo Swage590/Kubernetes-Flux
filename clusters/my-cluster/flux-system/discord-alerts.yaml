@@ -5,7 +5,7 @@ metadata:
   name: discord-flux-chan
   namespace: flux-system
 spec:
-  type: discord
+  type: generic
   secretRef:
     name: flux-webhook-url
 ---
