@@ -1,0 +1,222 @@
+---
+# Declarative Authentik invitation-only self-serve enrollment flow for Expedition Chat (Fluxer).
+#
+# Usage:
+#   Authentik Admin -> Directory -> Invitations -> Create
+#     - Flow: "Expedition Chat — Invite Enrollment" (fluxer-enrollment)
+#     - Single use: checked
+#     - Expires: e.g. +24h / +7d
+#   Copy the invitation URL and send it to the friend. They pick their own
+#   username, display name, email, and password, are automatically placed in
+#   the `fluxxer` group, signed into Authentik, and redirected straight to
+#   https://chat.swages.net (where Fluxer auto-provisions & auto-joins them).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authentik-fluxer-invite-blueprint
+  namespace: authentik
+data:
+  fluxer-invite-enrollment.yaml: |
+    version: 1
+    metadata:
+      name: Expedition Chat Invite Enrollment Flow
+      labels:
+        blueprints.goauthentik.io/instantiate: "true"
+    entries:
+      - id: fluxer-group
+        model: authentik_core.group
+        state: present
+        identifiers:
+          name: "fluxxer"
+
+      - id: fluxer-invite-flow
+        model: authentik_flows.flow
+        state: present
+        identifiers:
+          slug: "fluxer-enrollment"
+        attrs:
+          name: "Expedition Chat — Invite Enrollment"
+          title: "Join Expedition Chat"
+          designation: "enrollment"
+          authentication: "require_unauthenticated"
+          compatibility_mode: false
+          background: "https://assets.swages.net/backdrops/authentik-enroll.webp"
+
+      # Stage 1: Require a valid, unexpired Authentik invitation token
+      - id: fluxer-invite-stage
+        model: authentik_stages_invitation.invitationstage
+        state: present
+        identifiers:
+          name: "fluxer-invite-stage"
+        attrs:
+          continue_flow_without_invitation: false
+
+      # Stage 2: Self-serve prompt fields (username, display name, email, password)
+      - id: prompt-username
+        model: authentik_stages_prompt.prompt
+        state: present
+        identifiers:
+          name: "fluxer-invite-field-username"
+        attrs:
+          field_key: "username"
+          label: "Username"
+          type: "username"
+          required: true
+          placeholder: "Choose a lowercase username"
+          order: 100
+
+      - id: prompt-name
+        model: authentik_stages_prompt.prompt
+        state: present
+        identifiers:
+          name: "fluxer-invite-field-name"
+        attrs:
+          field_key: "name"
+          label: "Display Name"
+          type: "text"
+          required: true
+          placeholder: "Your name or nickname"
+          order: 200
+
+      - id: prompt-email
+        model: authentik_stages_prompt.prompt
+        state: present
+        identifiers:
+          name: "fluxer-invite-field-email"
+        attrs:
+          field_key: "email"
+          label: "Email"
+          type: "email"
+          required: true
+          placeholder: "you@example.com"
+          order: 300
+
+      - id: prompt-password
+        model: authentik_stages_prompt.prompt
+        state: present
+        identifiers:
+          name: "fluxer-invite-field-password"
+        attrs:
+          field_key: "password"
+          label: "Password"
+          type: "password"
+          required: true
+          placeholder: "At least 10 characters"
+          order: 400
+
+      - id: prompt-password-repeat
+        model: authentik_stages_prompt.prompt
+        state: present
+        identifiers:
+          name: "fluxer-invite-field-password-repeat"
+        attrs:
+          field_key: "password_repeat"
+          label: "Confirm Password"
+          type: "password"
+          required: true
+          placeholder: "Repeat password"
+          order: 500
+
+      - id: fluxer-password-policy
+        model: authentik_policies_password.passwordpolicy
+        state: present
+        identifiers:
+          name: "fluxer-invite-password-policy"
+        attrs:
+          check_static_rules: true
+          length_min: 10
+          amount_digits: 0
+          amount_lowercase: 0
+          amount_uppercase: 0
+          amount_symbols: 0
+          check_have_i_been_pwned: false
+          check_zxcvbn: false
+          password_field: "password"
+          error_message: "Password must be at least 10 characters."
+
+      - id: fluxer-invite-prompt-stage
+        model: authentik_stages_prompt.promptstage
+        state: present
+        identifiers:
+          name: "fluxer-invite-prompt"
+        attrs:
+          fields:
+            - !KeyOf prompt-username
+            - !KeyOf prompt-name
+            - !KeyOf prompt-email
+            - !KeyOf prompt-password
+            - !KeyOf prompt-password-repeat
+          validation_policies:
+            - !KeyOf fluxer-password-policy
+
+      # Stage 3: Create active internal user and automatically add to `fluxxer` group
+      - id: fluxer-invite-write-stage
+        model: authentik_stages_user_write.userwritestage
+        state: present
+        identifiers:
+          name: "fluxer-invite-write"
+        attrs:
+          user_creation_mode: "always_create"
+          create_users_as_inactive: false
+          user_type: "internal"
+          create_users_group: !KeyOf fluxer-group
+
+      # Stage 4: Log the newly created user straight into Authentik
+      - id: fluxer-invite-login-stage
+        model: authentik_stages_user_login.userloginstage
+        state: present
+        identifiers:
+          name: "fluxer-invite-login"
+        attrs:
+          session_duration: "days=30"
+
+      # Stage 5: Redirect straight into Expedition Chat
+      - id: fluxer-invite-redirect-stage
+        model: authentik_stages_redirect.redirectstage
+        state: present
+        identifiers:
+          name: "fluxer-invite-redirect"
+        attrs:
+          mode: "static"
+          target_static: "https://chat.swages.net"
+
+      # Bind stages in order (10 -> 20 -> 30 -> 40 -> 50)
+      - model: authentik_flows.flowstagebinding
+        state: present
+        identifiers:
+          target: !KeyOf fluxer-invite-flow
+          stage: !KeyOf fluxer-invite-stage
+        attrs:
+          order: 10
+
+      - model: authentik_flows.flowstagebinding
+        state: present
+        identifiers:
+          target: !KeyOf fluxer-invite-flow
+          stage: !KeyOf fluxer-invite-prompt-stage
+        attrs:
+          order: 20
+
+      - model: authentik_flows.flowstagebinding
+        state: present
+        identifiers:
+          target: !KeyOf fluxer-invite-flow
+          stage: !KeyOf fluxer-invite-write-stage
+        attrs:
+          order: 30
+
+      - model: authentik_flows.flowstagebinding
+        state: present
+        identifiers:
+          target: !KeyOf fluxer-invite-flow
+          stage: !KeyOf fluxer-invite-login-stage
+        attrs:
+          order: 40
+
+      - model: authentik_flows.flowstagebinding
+        state: present
+        identifiers:
+          target: !KeyOf fluxer-invite-flow
+          stage: !KeyOf fluxer-invite-redirect-stage
+        attrs:
+          order: 50

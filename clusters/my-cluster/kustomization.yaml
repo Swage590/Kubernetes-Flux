@@ -26,6 +26,7 @@ resources:
   - Photoprism/photoprism.yaml
   # authentik
   - authentik/authentik-branding-blueprint.yaml
+  - authentik/authentik-fluxer-invite-blueprint.yaml
   - authentik/authentik-freeipa-external-secret.yaml
   - authentik/authentik-freeipa-ldap-blueprint.yaml
   - authentik/authentik-k3s-oidc-blueprint.yaml

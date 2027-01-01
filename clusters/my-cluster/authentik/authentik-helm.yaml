@@ -82,6 +82,7 @@ spec:
     blueprints:
       configMaps:
         - authentik-branding-blueprint
+        - authentik-fluxer-invite-blueprint
         - authentik-freeipa-ldap-blueprint
         - authentik-k3s-oidc-blueprint
 
