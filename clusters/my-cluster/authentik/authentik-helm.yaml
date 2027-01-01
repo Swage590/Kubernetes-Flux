@@ -53,18 +53,36 @@ spec:
         # Trust Traefik & k3s pod/service CIDRs so Authentik records real client IPs
         - name: AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS
           value: "10.42.0.0/16,10.43.0.0/16,10.59.0.0/16"
+        # Read-only FreeIPA LDAP bind credentials synced from Vault KV via ESO
+        - name: FREEIPA_LDAP_BIND_DN
+          valueFrom:
+            secretKeyRef:
+              name: authentik-freeipa-ldap
+              key: bind_dn
+        - name: FREEIPA_LDAP_BIND_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: authentik-freeipa-ldap
+              key: bind_password
       volumes:
         - name: theme-active
           persistentVolumeClaim:
             claimName: themes-active-authentik-cephfs-pvc
+        - name: vault-ca-cert
+          configMap:
+            name: vault-ca-cert
       volumeMounts:
         - name: theme-active
           mountPath: /media/public/theme
+          readOnly: true
+        - name: vault-ca-cert
+          mountPath: /certs/vault-ca
           readOnly: true
 
     blueprints:
       configMaps:
         - authentik-branding-blueprint
+        - authentik-freeipa-ldap-blueprint
 
     authentik:
       log_level: info

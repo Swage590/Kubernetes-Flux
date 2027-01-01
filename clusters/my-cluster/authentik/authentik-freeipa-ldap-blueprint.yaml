@@ -1,0 +1,133 @@
+---
+# Declarative Authentik FreeIPA LDAP source blueprint (Phase 5A).
+# Syncs `swage`, `hermes`, and all 7 Option A groups from HA FreeIPA
+# (`ldaps://ipa-1.id.swages.net:636,ldaps://ipa-2.id.swages.net:636`) with
+# strict TLS verification against the Vault Root/Intermediate CA chain mounted
+# from trust-manager `configmap/vault-ca-cert` at `/certs/vault-ca/ca.crt`.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authentik-freeipa-ldap-blueprint
+  namespace: authentik
+data:
+  freeipa-ldap-source.yaml: |
+    version: 1
+    metadata:
+      name: FreeIPA HA LDAP Source (id.swages.net)
+      labels:
+        blueprints.goauthentik.io/instantiate: "true"
+    entries:
+      - id: swage-vault-ca
+        model: authentik_crypto.certificatekeypair
+        state: present
+        identifiers:
+          name: "Swage Vault CA Chain"
+        attrs:
+          certificate_data: !File "/certs/vault-ca/ca.crt"
+
+      - id: freeipa-user-email
+        model: authentik_sources_ldap.ldapsourcepropertymapping
+        state: present
+        identifiers:
+          name: "FreeIPA: User Email (preserve non-IPA email)"
+        attrs:
+          expression: |
+            mail = ldap.get("mail", "")
+            if isinstance(mail, list):
+                mail = mail[0] if mail else ""
+            # Ignore FreeIPA's auto-generated @id.swages.net placeholder so
+            # existing application emails (e.g. swage@swages.cloud) stay intact.
+            if mail and not mail.lower().endswith("@id.swages.net"):
+                return {"email": mail}
+            return {}
+
+      - id: freeipa-user-type
+        model: authentik_sources_ldap.ldapsourcepropertymapping
+        state: present
+        identifiers:
+          name: "FreeIPA: User Type (service-accounts -> service_account)"
+        attrs:
+          expression: |
+            member_of = ldap.get("memberOf", [])
+            if isinstance(member_of, str):
+                member_of = [member_of]
+            is_svc = any(dn.lower().startswith("cn=service-accounts,") for dn in member_of)
+            return {
+                "type": "service_account" if is_svc else "internal",
+            }
+
+      - id: freeipa-user-active
+        model: authentik_sources_ldap.ldapsourcepropertymapping
+        state: present
+        identifiers:
+          name: "FreeIPA: Account Active (nsAccountLock -> is_active)"
+        attrs:
+          expression: |
+            lock = ldap.get("nsAccountLock", "FALSE")
+            if isinstance(lock, list):
+                lock = lock[0] if lock else "FALSE"
+            return {
+                "is_active": str(lock).strip().upper() != "TRUE",
+            }
+
+      - id: freeipa-group-superuser
+        model: authentik_sources_ldap.ldapsourcepropertymapping
+        state: present
+        identifiers:
+          name: "FreeIPA: Group Name & Superuser (authentik-admins)"
+        attrs:
+          expression: |
+            cn = ldap.get("cn", "")
+            if isinstance(cn, list):
+                cn = cn[0] if cn else ""
+            return {
+                "name": cn,
+                "is_superuser": cn == "authentik-admins",
+            }
+
+      - id: freeipa-ldap-source
+        model: authentik_sources_ldap.ldapsource
+        state: present
+        identifiers:
+          slug: "freeipa"
+        attrs:
+          name: "FreeIPA (id.swages.net)"
+          enabled: true
+          server_uri: "ldaps://ipa-1.id.swages.net:636,ldaps://ipa-2.id.swages.net:636"
+          peer_certificate: !KeyOf swage-vault-ca
+          sni: true
+          start_tls: false
+          bind_cn: !Env [FREEIPA_LDAP_BIND_DN]
+          bind_password: !Env [FREEIPA_LDAP_BIND_PASSWORD]
+          base_dn: "dc=id,dc=swages,dc=net"
+          additional_user_dn: "cn=users,cn=accounts"
+          additional_group_dn: "cn=groups,cn=accounts"
+          user_object_filter: "(&(objectClass=inetorgperson)(|(memberOf=cn=homelab-users,cn=groups,cn=accounts,dc=id,dc=swages,dc=net)(memberOf=cn=homelab-admins,cn=groups,cn=accounts,dc=id,dc=swages,dc=net)(memberOf=cn=service-accounts,cn=groups,cn=accounts,dc=id,dc=swages,dc=net)))"
+          group_object_filter: "(&(objectClass=ipausergroup)(!(cn=admins))(!(cn=ipausers))(!(cn=editors))(!(cn=trust admins)))"
+          object_uniqueness_field: "ipaUniqueID"
+          user_membership_attribute: "distinguishedName"
+          group_membership_field: "member"
+          lookup_groups_from_user: false
+          user_matching_mode: "username_link"
+          group_matching_mode: "name_link"
+          user_path_template: "users"
+          sync_users: true
+          sync_users_password: true
+          sync_groups: true
+          delete_not_found_objects: false
+          user_property_mappings:
+            - !Find [authentik_sources_ldap.ldapsourcepropertymapping, [managed, "goauthentik.io/sources/ldap/openldap-uid"]]
+            - !Find [authentik_sources_ldap.ldapsourcepropertymapping, [managed, "goauthentik.io/sources/ldap/openldap-cn"]]
+            - !KeyOf freeipa-user-email
+            - !KeyOf freeipa-user-type
+            - !KeyOf freeipa-user-active
+          group_property_mappings:
+            - !KeyOf freeipa-group-superuser
+
+      - model: authentik_tasks_schedules.schedule
+        state: present
+        identifiers:
+          actor_name: "authentik.sources.ldap.tasks.ldap_sync"
+          _uid: "freeipa"
+        attrs:
+          crontab: "*/15 * * * *"
