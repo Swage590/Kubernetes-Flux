@@ -28,6 +28,8 @@ resources:
   - authentik/authentik-branding-blueprint.yaml
   - authentik/authentik-freeipa-external-secret.yaml
   - authentik/authentik-freeipa-ldap-blueprint.yaml
+  - authentik/authentik-k3s-oidc-blueprint.yaml
+  - authentik/k3s-oidc-rbac.yaml
   - authentik/authentik-helm.yaml
   - authentik/authentik-middleware.yaml
   - authentik/authentik-namespace.yaml

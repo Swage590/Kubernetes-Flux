@@ -83,6 +83,7 @@ spec:
       configMaps:
         - authentik-branding-blueprint
         - authentik-freeipa-ldap-blueprint
+        - authentik-k3s-oidc-blueprint
 
     authentik:
       log_level: info

@@ -1,0 +1,17 @@
+---
+# Phase 5B: Grant cluster-admin to members of FreeIPA group `k8s-admins`
+# authenticating to k3s via Authentik OIDC (`--oidc-groups-prefix=oidc:`).
+# Leaves `hermes-system:hermes` ServiceAccount and static break-glass admin
+# credentials untouched.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: oidc-k8s-admins-cluster-admin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - kind: Group
+    apiGroup: rbac.authorization.k8s.io
+    name: oidc:k8s-admins
