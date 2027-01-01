@@ -61,14 +61,14 @@ spec:
 
     # Daily single-archive fluxerd backup at 10:00 UTC (05:00 EST / 06:00 EDT),
     # outside evening chat hours and the 03:00-04:20 local node auto-reboot window.
+    # Backed by static CephFS PV at /sharedrive/Backups/fluxer.
     backup:
       schedule: daily
       keep: 7
       hour: 10
       persistence:
         enabled: true
-        size: 20Gi
-        storageClass: cephfs-k3s
+        existingClaim: fluxer-backups-cephfs-pvc
 
     existingSecret: fluxer-secrets
 

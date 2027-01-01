@@ -59,6 +59,7 @@ resources:
   - flux-system/gotk-sync.yaml
   # fluxer (Self-hosted chat, voice & video)
   - fluxer/fluxer-namespace.yaml
+  - fluxer/fluxer-backups-cephfs.yaml
   - fluxer/fluxer-external-secret.yaml
   - fluxer/fluxer-helm.yaml
   - fluxer/fluxer-ingress.yaml

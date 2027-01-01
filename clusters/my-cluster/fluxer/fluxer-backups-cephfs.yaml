@@ -1,0 +1,39 @@
+---
+# Static CephFS mount of `/sharedrive/Backups/fluxer` for Fluxer's daily
+# single-archive backups (`/var/lib/fluxer/backups`).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: fluxer-backups-cephfs-pv
+spec:
+  capacity:
+    storage: 20Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  csi:
+    driver: cephfs.csi.ceph.com
+    volumeHandle: 0001-0024-6f1b27de-7ad8-4953-91e0-a8fe3acec547-0000000000000001-fluxer-backups
+    nodeStageSecretRef:
+      name: csi-cephfs-sharedrive-secret
+      namespace: default
+    volumeAttributes:
+      clusterID: "6f1b27de-7ad8-4953-91e0-a8fe3acec547"
+      fsName: "cephfs"
+      staticVolume: "true"
+      rootPath: "/sharedrive/Backups/fluxer"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: fluxer-backups-cephfs-pvc
+  namespace: fluxer
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 20Gi
+  volumeName: fluxer-backups-cephfs-pv
