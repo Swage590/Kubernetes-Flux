@@ -68,10 +68,11 @@ data:
           - type: discord
 
       # Alerts disabled: greed is intentionally pulled from the pool during
-      # image generation / gaming pipelines.
+      # image generation / gaming pipelines. Uses /health/liveliness so Gatus
+      # checks LiteLLM readiness without triggering active LLM completion wakes.
       - name: "LLM Pool"
         group: "Core & Local Services"
-        url: "http://llm.swage/health"
+        url: "http://llm.swage/health/liveliness"
         interval: 1m
         conditions:
           - "[STATUS] == 200"

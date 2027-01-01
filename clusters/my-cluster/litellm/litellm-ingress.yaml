@@ -25,6 +25,15 @@ spec:
       - 10.42.0.0/16
 ---
 apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: litellm-health-rewrite
+  namespace: litellm
+spec:
+  replacePath:
+    path: /health/liveliness
+---
+apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
   name: litellm-route
@@ -33,6 +42,21 @@ spec:
   entryPoints:
     - web
   routes:
+    # Defense-in-depth: rewrite bare /health -> /health/liveliness so external
+    # monitors never trigger LiteLLM's active completion probe and wake GPUs.
+    - match: Host(`llm.swage`) && Path(`/health`)
+      kind: Rule
+      middlewares:
+        - name: litellm-lan-only
+          namespace: litellm
+        - name: litellm-health-rewrite
+          namespace: litellm
+      services:
+        - kind: Service
+          name: litellm
+          port: 80
+          scheme: http
+          serversTransport: litellm-transport
     - match: Host(`llm.swage`)
       kind: Rule
       middlewares:
