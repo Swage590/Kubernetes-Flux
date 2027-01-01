@@ -90,6 +90,7 @@ spec:
       FLUXER_UPDATE_CHECK: "true"
       # Authentik OIDC SSO (split DNS resolves auth.swages.net -> 10.59.20.70)
       FLUXER_SSO_ENABLED: "true"
+      FLUXER_SSO_ENFORCED: "true"
       FLUXER_SSO_AUTO_PROVISION: "true"
       FLUXER_SSO_DISPLAY_NAME: "The Expedition SSO"
       FLUXER_SSO_ISSUER: "https://auth.swages.net/application/o/fluxer/"
