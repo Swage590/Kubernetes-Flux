@@ -1,0 +1,46 @@
+---
+# LAN-only Traefik ingress for LiteLLM Proxy (http://llm.swage/v1).
+# Replaces External-Ingress/LLM-Pool.yaml (manual Endpoints IP patching).
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: litellm-transport
+  namespace: litellm
+spec:
+  forwardingTimeouts:
+    dialTimeout: 2s
+    # Long timeout for cold llama-swap wakes (~5-10s), 100K+ prompt prefills, and reasoning turns
+    responseHeaderTimeout: 900s
+    idleConnTimeout: 120s
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: litellm-lan-only
+  namespace: litellm
+spec:
+  ipAllowList:
+    sourceRange:
+      - 10.59.0.0/16
+      - 10.42.0.0/16
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: litellm-route
+  namespace: litellm
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: Host(`llm.swage`)
+      kind: Rule
+      middlewares:
+        - name: litellm-lan-only
+          namespace: litellm
+      services:
+        - kind: Service
+          name: litellm
+          port: 80
+          scheme: http
+          serversTransport: litellm-transport

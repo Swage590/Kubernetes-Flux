@@ -16,7 +16,6 @@ resources:
   - External-Ingress/Emby-Ingress.yaml
   - External-Ingress/Hermes-Ingress.yaml
   - External-Ingress/HomeAssistant-Ingress.yaml
-  - External-Ingress/LLM-Pool.yaml
   - External-Ingress/Prowlarr-Ingress.yaml
   - External-Ingress/Radarr-Ingress.yaml
   - External-Ingress/Sonarr-Ingress.yaml
@@ -104,6 +103,11 @@ resources:
   - homepage/homepage-helm-release.yaml
   # (root)
   - metallb-helm.yaml
+  # litellm (Stateless AI gateway pooling greed + lust llama-swap workers at http://llm.swage/v1)
+  - litellm/litellm-namespace.yaml
+  - litellm/litellm-config.yaml
+  - litellm/litellm-deployment.yaml
+  - litellm/litellm-ingress.yaml
   # windmill
   - windmill/windmill-namespace.yaml
   - windmill/windmill-k8s-rbac.yaml
