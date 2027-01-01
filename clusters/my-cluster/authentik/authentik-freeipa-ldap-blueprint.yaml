@@ -97,8 +97,8 @@ data:
           peer_certificate: !KeyOf swage-vault-ca
           sni: true
           start_tls: false
-          bind_cn: !Env [FREEIPA_LDAP_BIND_DN]
-          bind_password: !Env [FREEIPA_LDAP_BIND_PASSWORD]
+          bind_cn: !Env FREEIPA_LDAP_BIND_DN
+          bind_password: !Env FREEIPA_LDAP_BIND_PASSWORD
           base_dn: "dc=id,dc=swages,dc=net"
           additional_user_dn: "cn=users,cn=accounts"
           additional_group_dn: "cn=groups,cn=accounts"
