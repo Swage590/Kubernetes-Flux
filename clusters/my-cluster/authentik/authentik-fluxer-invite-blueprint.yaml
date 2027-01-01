@@ -180,6 +180,53 @@ data:
           mode: "static"
           target_static: "https://chat.swages.net"
 
+      # Security guard policy: blocks flow-less invites and any custom fixed_data
+      # (prevents UserWriteStage attribute injection by delegated inviters).
+      - id: fluxer-invite-guard-policy
+        model: authentik_policies_expression.expressionpolicy
+        state: present
+        identifiers:
+          name: "fluxer-invite-guard-policy"
+        attrs:
+          expression: |
+            invite = request.context.get("invitation")
+            if not invite:
+                ak_message("A valid Expedition Chat invitation is required.")
+                return False
+            if not invite.flow or invite.flow.slug != "fluxer-enrollment":
+                ak_message("This invitation is not scoped to Expedition Chat enrollment.")
+                return False
+            if invite.fixed_data:
+                ak_message("Invitations with custom fixed_data are not permitted.")
+                return False
+            return True
+
+      # Least-privilege RBAC Role & Group for delegated chat inviters.
+      # Paired with object-level `authentik_flows.view_flow` on `fluxer-enrollment` only.
+      - id: fluxer-inviter-role
+        model: authentik_rbac.role
+        state: present
+        identifiers:
+          name: "fluxxer-inviters"
+        attrs:
+          permissions:
+            - authentik_rbac.access_admin_interface
+            - authentik_stages_invitation.view_invitation
+            - authentik_stages_invitation.add_invitation
+            - authentik_stages_invitation.delete_invitation
+
+      - id: fluxer-inviter-group
+        model: authentik_core.group
+        state: present
+        identifiers:
+          name: "fluxxer-inviters"
+        attrs:
+          is_superuser: false
+          roles:
+            - !KeyOf fluxer-inviter-role
+          attributes:
+            notes: "Delegated inviters who can create/revoke Expedition Chat (fluxer-enrollment) invitations only."
+
       # Bind stages in order (10 -> 20 -> 30 -> 40 -> 50)
       - model: authentik_flows.flowstagebinding
         state: present
@@ -189,13 +236,28 @@ data:
         attrs:
           order: 10
 
-      - model: authentik_flows.flowstagebinding
+      - id: fluxer-invite-prompt-binding
+        model: authentik_flows.flowstagebinding
         state: present
         identifiers:
           target: !KeyOf fluxer-invite-flow
           stage: !KeyOf fluxer-invite-prompt-stage
         attrs:
           order: 20
+          re_evaluate_policies: true
+          invalid_response_action: "retry"
+
+      - model: authentik_policies.policybinding
+        state: present
+        identifiers:
+          target: !KeyOf fluxer-invite-prompt-binding
+          policy: !KeyOf fluxer-invite-guard-policy
+        attrs:
+          order: 0
+          enabled: true
+          negate: false
+          failure_result: false
+          timeout: 30
 
       - model: authentik_flows.flowstagebinding
         state: present
