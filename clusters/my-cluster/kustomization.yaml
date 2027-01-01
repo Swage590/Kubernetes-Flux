@@ -93,7 +93,7 @@ resources:
   - homarr/homarr-ingress.yaml
   # (root)
   - metallb-helm.yaml
-  # litellm (Stateless AI gateway pooling greed + lust llama-swap workers at http://llm.swage/v1)
+  # litellm (Stateless AI gateway pooling witch + mage llama-swap workers at http://llm.swage/v1)
   - litellm/litellm-namespace.yaml
   - litellm/litellm-config.yaml
   - litellm/litellm-deployment.yaml

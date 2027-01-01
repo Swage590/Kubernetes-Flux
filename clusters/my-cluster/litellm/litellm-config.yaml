@@ -7,9 +7,9 @@ data:
   config.yaml: |
     # Stateless LiteLLM Proxy for the local GPU pool (http://llm.swage/v1).
     # Both backends run mostlygeek/llama-swap (0 MiB VRAM idle, 5m unload TTL).
-    # Single-task requests prefer greed (order: 1) and pin per session via
-    # x-litellm-session-id; concurrent tasks fan out to lust (order: 2);
-    # gaming/pause on greed automatically fails over to lust with 0% 503s.
+    # Single-task requests prefer witch (order: 1) and pin per session via
+    # x-litellm-session-id; concurrent tasks fan out to mage (order: 2);
+    # gaming/pause on witch automatically fails over to mage with 0% 503s.
     model_list:
       - model_name: qwen4-35b-a3b
         litellm_params:
@@ -20,7 +20,7 @@ data:
           max_parallel_requests: 1
           timeout: 900
         model_info:
-          id: greed-qwen4-35b-a3b
+          id: witch-qwen4-35b-a3b
 
       - model_name: qwen4-35b-a3b
         litellm_params:
@@ -31,7 +31,7 @@ data:
           max_parallel_requests: 1
           timeout: 900
         model_info:
-          id: lust-qwen4-35b-a3b
+          id: mage-qwen4-35b-a3b
 
     router_settings:
       routing_strategy: least-busy
