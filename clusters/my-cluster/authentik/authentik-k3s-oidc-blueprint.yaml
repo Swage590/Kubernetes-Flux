@@ -24,6 +24,9 @@ data:
         attrs:
           client_type: "public"
           client_id: "k3s-oidc"
+          grant_types:
+            - "authorization_code"
+            - "refresh_token"
           sub_mode: "user_username"
           signing_key: !Find [authentik_crypto.certificatekeypair, [name, "authentik Self-signed Certificate"]]
           authorization_flow: !Find [authentik_flows.flow, [slug, "default-provider-authorization-implicit-consent"]]
