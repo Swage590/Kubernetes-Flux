@@ -7,12 +7,48 @@ metadata:
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.tls: "true"
     gatus.home-operations.com/endpoint: |
-      name: Homarr (Trial)
+      name: The Expedition (Homarr)
       group: Websites & Services
-      path: /api/health/ready
+      url: https://swages.net/api/health/ready
+      interval: 1m
+      conditions:
+        - "[STATUS] == 200"
+        - "[CERTIFICATE_EXPIRATION] > 48h"
+      alerts:
+        - type: discord
 spec:
   ingressClassName: traefik
   rules:
+    - host: swages.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: homarr
+                port:
+                  number: 7575
+    - host: www.swages.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: homarr
+                port:
+                  number: 7575
+    - host: homepage.swages.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: homarr
+                port:
+                  number: 7575
     - host: homarr.swages.net
       http:
         paths:
@@ -25,4 +61,7 @@ spec:
                   number: 7575
   tls:
     - hosts:
+        - swages.net
+        - www.swages.net
+        - homepage.swages.net
         - homarr.swages.net

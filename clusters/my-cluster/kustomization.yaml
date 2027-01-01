@@ -85,22 +85,11 @@ resources:
   - gatus/gatus-deployment.yaml
   - gatus/gatus-heartbeat-cronjob.yaml
   - gatus/gatus-ingress.yaml
-  # homarr (Trial dashboard with Authentik OIDC + PostgreSQL)
+  # homarr (Main dashboard & portal at swages.net — replaced homepage)
   - homarr/homarr-namespace.yaml
   - homarr/homarr-external-secret.yaml
   - homarr/homarr-helm.yaml
   - homarr/homarr-ingress.yaml
-  # homepage
-  - homepage/homepage-cephfs-mounts.yaml
-  - homepage/homepage-config-bookmarks.yaml
-  - homepage/homepage-config-docker.yaml
-  - homepage/homepage-config-kubernetes.yaml
-  - homepage/homepage-config-services.yaml
-  - homepage/homepage-config-settings.yaml
-  - homepage/homepage-config-widgets.yaml
-  - homepage/homepage-helm-Repo.yaml
-  - homepage/homepage-helm-alerts.yaml
-  - homepage/homepage-helm-release.yaml
   # (root)
   - metallb-helm.yaml
   # litellm (Stateless AI gateway pooling greed + lust llama-swap workers at http://llm.swage/v1)

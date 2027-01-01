@@ -1,8 +1,8 @@
 ---
-# Declarative Authentik OIDC provider & application for Homarr (trial at
-# https://homarr.swages.net). Confidential authorization_code client emitting
-# `preferred_username`, `email`, and FreeIPA-synced `groups` via `scope-profile`
-# for Homarr per-board RBAC.
+# Declarative Authentik OIDC provider & application for Homarr (main dashboard
+# and portal at https://swages.net). Confidential authorization_code client
+# emitting `preferred_username`, `email`, and FreeIPA-synced `groups` via
+# `scope-profile` for Homarr per-board RBAC.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -36,6 +36,15 @@ data:
           refresh_token_validity: "days=30"
           redirect_uris:
             - matching_mode: "strict"
+              url: "https://swages.net/api/auth/callback/oidc"
+              redirect_uri_type: "authorization"
+            - matching_mode: "strict"
+              url: "https://www.swages.net/api/auth/callback/oidc"
+              redirect_uri_type: "authorization"
+            - matching_mode: "strict"
+              url: "https://homepage.swages.net/api/auth/callback/oidc"
+              redirect_uri_type: "authorization"
+            - matching_mode: "strict"
               url: "https://homarr.swages.net/api/auth/callback/oidc"
               redirect_uri_type: "authorization"
           property_mappings:
@@ -49,8 +58,9 @@ data:
         identifiers:
           slug: "homarr"
         attrs:
-          name: "Homarr (Trial)"
+          name: "The Expedition"
           provider: !KeyOf homarr-oidc-provider
-          meta_launch_url: "https://homarr.swages.net"
+          meta_launch_url: "https://swages.net"
           meta_icon: "https://assets.swages.net/icons/app-homepage.png"
+          meta_description: "Homelab Dashboard & Portal"
           policy_engine_mode: "any"
