@@ -99,6 +99,7 @@ spec:
       FLUXER_SSO_SESSION_LIFETIME_MODE: "inactivity"
       FLUXER_SSO_SESSION_LIFETIME_DAYS: "30"
       # Privacy, link embeds & identity hygiene
+      FLUXER_AUTO_JOIN_INVITE_CODE: "0H1G4tYN"
       FLUXER_TAG_STYLE: "none"
       FLUXER_SESSION_IP_RETENTION_DAYS: "30"
       FLUXER_LAST_ACTIVE_IP_RETENTION_DAYS: "30"
