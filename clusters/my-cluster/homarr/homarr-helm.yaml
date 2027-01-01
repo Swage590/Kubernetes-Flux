@@ -79,10 +79,8 @@ spec:
     env:
       TZ: "America/New_York"
       LOG_LEVEL: "info"
-      # Both OIDC and local credentials enabled during initial onboarding so
-      # admin group mapping can be bootstrapped cleanly; can narrow to "oidc"
-      # once Authentik `homelab-admins` group permissions are verified.
-      AUTH_PROVIDERS: "oidc,credentials"
+      # Authentik OIDC-only now that `homelab-admins` group admin access is verified.
+      AUTH_PROVIDERS: "oidc"
       AUTH_OIDC_ISSUER: "https://auth.swages.net/application/o/homarr/"
       AUTH_OIDC_CLIENT_NAME: "The Expedition SSO"
       AUTH_OIDC_AUTO_LOGIN: "false"

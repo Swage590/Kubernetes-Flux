@@ -1,7 +1,8 @@
 ---
 # Declarative Authentik branding blueprint mounted via `blueprints.configMaps`.
-# Applies the Expedition dark-charcoal/emerald/gold theme & artwork from
-# https://assets.swages.net (backed by CephFS `/sharedrive/Lab/themes/active`).
+# Applies the Expedition dark-charcoal/emerald/gold theme, User Library backdrop,
+# and official Expedition app icons from https://assets.swages.net (backed by
+# CephFS `/sharedrive/Lab/themes/active`).
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -24,21 +25,54 @@ data:
           branding_logo: "https://assets.swages.net/brand/crest-wide.png"
           branding_favicon: "https://assets.swages.net/brand/favicon-512.png"
           branding_default_flow_background: "https://assets.swages.net/backdrops/authentik-login.webp"
+          attributes:
+            settings:
+              theme:
+                background: "linear-gradient(rgba(16, 19, 23, 0.55), rgba(16, 19, 23, 0.75)), url('https://assets.swages.net/backdrops/homepage-bg.webp') center / cover no-repeat fixed"
           branding_custom_css: |
             :root {
               --ak-global--BackgroundColor--dark-100: #16191D;
               --ak-global--BackgroundColor--dark-200: #1E2228;
               --ak-accent: #3BA87A;
+              --pf-global--primary-color--100: #3BA87A;
+              --pf-global--primary-color--200: #5FD49E;
               --pf-v5-global--primary-color--100: #3BA87A;
               --pf-v5-global--primary-color--200: #5FD49E;
+              --pf-global--link--Color: #D8A657;
               --pf-v5-global--link--Color: #D8A657;
+              --pf-c-card--BackgroundColor: rgba(22, 25, 29, 0.78);
+              --pf-c-card--BoxShadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+              --pf-c-card--BorderRadius: 14px;
             }
             .pf-c-login__main,
             .pf-v5-c-login__main {
               background-color: rgba(22, 25, 29, 0.84) !important;
               backdrop-filter: blur(12px);
+              -webkit-backdrop-filter: blur(12px);
               border: 1px solid rgba(216, 166, 87, 0.22);
               border-radius: 14px;
+            }
+            ak-interface-user::part(background-wrapper) {
+              background: linear-gradient(rgba(16, 19, 23, 0.55), rgba(16, 19, 23, 0.75)),
+                url("https://assets.swages.net/backdrops/homepage-bg.webp") center / cover no-repeat fixed !important;
+            }
+            ak-interface-user::part(background-default-slant) {
+              display: none !important;
+            }
+            .pf-c-card,
+            .ak-library-application {
+              background-color: rgba(22, 25, 29, 0.78) !important;
+              backdrop-filter: blur(12px);
+              -webkit-backdrop-filter: blur(12px);
+              border: 1px solid rgba(216, 166, 87, 0.22) !important;
+              border-radius: 14px !important;
+              transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            }
+            .pf-c-card:hover,
+            .ak-library-application:hover {
+              transform: translateY(-2px);
+              border-color: rgba(59, 168, 122, 0.6) !important;
+              box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
             }
       - model: authentik_flows.flow
         state: present
@@ -52,3 +86,95 @@ data:
           slug: "default-provider-authorization-explicit-consent"
         attrs:
           background: "https://assets.swages.net/backdrops/authentik-enroll.webp"
+
+      # Declarative app icons & launch URLs so the Authentik User Library
+      # renders Expedition artwork instead of single-letter fallback tiles.
+      - model: authentik_core.application
+        state: present
+        identifiers:
+          slug: "bookstack"
+        attrs:
+          name: "BookStack"
+          meta_icon: "https://assets.swages.net/icons/app-bookstack.png"
+          meta_launch_url: "https://bookstack.swages.net"
+          meta_description: "Documentation Wiki"
+      - model: authentik_core.application
+        state: present
+        identifiers:
+          slug: "emby"
+        attrs:
+          name: "Emby"
+          meta_icon: "https://assets.swages.net/icons/app-emby.png"
+          meta_launch_url: "https://emby.swages.net/"
+          meta_description: "Media Server"
+      - model: authentik_core.application
+        state: present
+        identifiers:
+          slug: "fluxer"
+        attrs:
+          name: "Fluxer"
+          meta_icon: "https://assets.swages.net/icons/app-fluxer.png"
+          meta_launch_url: "https://chat.swages.net"
+          meta_description: "Self-Hosted Chat, Voice & Video"
+      - model: authentik_core.application
+        state: present
+        identifiers:
+          slug: "hermes"
+        attrs:
+          name: "Hermes"
+          meta_icon: "https://assets.swages.net/icons/host-hermes.png"
+          meta_launch_url: "https://hermes.swages.net"
+          meta_description: "AI Management Plane & Kanban"
+      - model: authentik_core.application
+        state: present
+        identifiers:
+          slug: "home-assistant"
+        attrs:
+          name: "Home Assistant"
+          meta_icon: "https://assets.swages.net/icons/app-home-assistant.png"
+          meta_launch_url: "https://ha.swages.net"
+          meta_description: "Home IoT Hub & Automation"
+      - model: authentik_core.application
+        state: present
+        identifiers:
+          slug: "photoprism"
+        attrs:
+          name: "PhotoPrism"
+          meta_icon: "https://assets.swages.net/icons/app-photoprism.png"
+          meta_launch_url: "https://photoprism.swages.net/"
+          meta_description: "Self-Hosted Photos"
+      - model: authentik_core.application
+        state: present
+        identifiers:
+          slug: "proxmox"
+        attrs:
+          name: "Proxmox VE"
+          meta_icon: "https://assets.swages.net/icons/app-proxmox.png"
+          meta_launch_url: "https://knight.swage:8006"
+          meta_description: "Expedition Virtualization & Ceph Cluster"
+      - model: authentik_core.application
+        state: present
+        identifiers:
+          slug: "swages-forwardauth"
+        attrs:
+          name: "Swages ForwardAuth"
+          meta_icon: "https://assets.swages.net/icons/backend-traefik.png"
+          meta_launch_url: "blank://blank"
+      - model: authentik_core.application
+        state: present
+        identifiers:
+          slug: "vault"
+        attrs:
+          name: "Vault"
+          meta_icon: "https://assets.swages.net/icons/host-vault.png"
+          meta_launch_url: "https://vault.swage:8200/ui/"
+          meta_description: "Secrets, PKI & SSH CA"
+      - model: authentik_core.application
+        state: present
+        identifiers:
+          slug: "windmill"
+        attrs:
+          name: "Windmill"
+          meta_icon: "https://assets.swages.net/icons/app-windmill.png"
+          meta_launch_url: "https://windmill.swages.net"
+          meta_description: "Script & Workflow Automation"

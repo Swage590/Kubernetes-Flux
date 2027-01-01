@@ -53,5 +53,6 @@ data:
         attrs:
           name: "Kubernetes (k3s)"
           provider: !KeyOf k3s-oidc-provider
+          meta_icon: "https://assets.swages.net/icons/backend-k3s.png"
           meta_launch_url: "blank://blank"
           policy_engine_mode: "any"
