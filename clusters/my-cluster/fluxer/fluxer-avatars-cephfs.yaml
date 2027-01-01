@@ -1,0 +1,40 @@
+---
+# Static CephFS mount of `/sharedrive/Lab/fluxer/avatars` mounted read-only over
+# `/opt/fluxer/current/app/static/avatars` to serve custom default avatars
+# (CS:GO Terrorist bot PFP for 0.png-5.png & neutral/0.png-5.png).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: fluxer-avatars-cephfs-pv
+spec:
+  capacity:
+    storage: 1Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  csi:
+    driver: cephfs.csi.ceph.com
+    volumeHandle: 0001-0024-6f1b27de-7ad8-4953-91e0-a8fe3acec547-0000000000000001-fluxer-avatars
+    nodeStageSecretRef:
+      name: csi-cephfs-sharedrive-secret
+      namespace: default
+    volumeAttributes:
+      clusterID: "6f1b27de-7ad8-4953-91e0-a8fe3acec547"
+      fsName: "cephfs"
+      staticVolume: "true"
+      rootPath: "/sharedrive/Lab/fluxer/avatars"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: fluxer-avatars-cephfs-pvc
+  namespace: fluxer
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 1Gi
+  volumeName: fluxer-avatars-cephfs-pv

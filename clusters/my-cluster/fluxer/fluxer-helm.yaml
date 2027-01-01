@@ -130,3 +130,14 @@ spec:
 
     shmSize: 256Mi
     terminationGracePeriodSeconds: 130
+
+    # Override built-in default avatars (0.png-5.png & neutral/) from CephFS
+    extraVolumes:
+      - name: custom-avatars
+        persistentVolumeClaim:
+          claimName: fluxer-avatars-cephfs-pvc
+          readOnly: true
+    extraVolumeMounts:
+      - name: custom-avatars
+        mountPath: /opt/fluxer/current/app/static/avatars
+        readOnly: true
