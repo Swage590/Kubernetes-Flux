@@ -1,0 +1,191 @@
+---
+# Declarative Authentik major-event notifications -> Fluxer webhook.
+#
+# Fires ONLY on high-signal identity, RBAC, invitation, app, and health events
+# (new/deleted users, group/role/permission changes, invites, API tokens,
+# impersonation, suspicious requests, config/policy errors, updates).
+# Explicitly ignores routine logins, logouts, OAuth authorizations, and flow
+# chatter.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authentik-notifications-blueprint
+  namespace: authentik
+data:
+  fluxer-notifications.yaml: |
+    version: 1
+    metadata:
+      name: Fluxer Major-Event Notifications
+      labels:
+        blueprints.goauthentik.io/instantiate: "true"
+    entries:
+      - id: fluxer-webhook-mapping
+        model: authentik_events.notificationwebhookmapping
+        state: present
+        identifiers:
+          name: "Fluxer: Major Events Embed Mapping"
+        attrs:
+          expression: |
+            event = notification.event
+            action = event.action if event else "notification"
+            severity = str(notification.severity or "notice")
+            actor = "system"
+            if event and event.user:
+                actor = event.user.get("username") or event.user.get("email") or "system"
+
+            ctx = event.context if (event and isinstance(event.context, dict)) else {}
+            model = ctx.get("model") if isinstance(ctx.get("model"), dict) else {}
+            model_name = model.get("model_name", "")
+            model_app = model.get("app", "")
+            obj_name = model.get("name", "")
+            http_req = ctx.get("http_request") if isinstance(ctx.get("http_request"), dict) else {}
+            http_path = http_req.get("path", "")
+
+            if action in ("model_deleted", "user_offboarded", "suspicious_request", "configuration_error", "policy_exception", "property_mapping_exception", "system_exception"):
+                color = 0xE05252
+            elif action in ("model_updated", "impersonation_started", "configuration_warning"):
+                color = 0xD8A657
+            else:
+                color = 0x3BA87A
+
+            pretty_action = action.replace("_", " ").title()
+            if model_name and obj_name:
+                title = f"{model_name.replace('_', ' ').title()} — {pretty_action}: {obj_name}"
+            elif model_name:
+                title = f"{model_name.replace('_', ' ').title()} — {pretty_action}"
+            else:
+                title = f"Authentik — {pretty_action}"
+
+            fields = [
+                {"name": "Actor", "value": f"`{actor}`", "inline": True},
+                {"name": "Action", "value": f"`{action}`", "inline": True},
+                {"name": "Severity", "value": f"`{severity}`", "inline": True},
+            ]
+            if model_app or model_name:
+                target = f"`{model_app}.{model_name}`"
+                if obj_name:
+                    target = f"{target} (`{obj_name}`)"
+                fields.append({"name": "Target", "value": target[:1024], "inline": False})
+            if http_path:
+                fields.append({"name": "Endpoint", "value": f"`{http_req.get('method', '')} {http_path}`"[:1024], "inline": False})
+
+            desc = str(notification.body or "").strip()
+            if len(desc) > 1500:
+                desc = desc[:1500] + "..."
+
+            return {
+                "username": "Authentik",
+                "embeds": [
+                    {
+                        "title": title[:256],
+                        "description": desc or None,
+                        "color": color,
+                        "fields": fields,
+                        "footer": {"text": "auth.swages.net"},
+                    }
+                ],
+            }
+
+      - id: fluxer-webhook-transport
+        model: authentik_events.notificationtransport
+        state: present
+        identifiers:
+          name: "Fluxer Webhook"
+        attrs:
+          mode: webhook
+          send_once: true
+          webhook_url: !Env FLUXER_NOTIFICATION_WEBHOOK_URL
+          webhook_mapping_body: !KeyOf fluxer-webhook-mapping
+
+      - id: fluxer-major-events-policy
+        model: authentik_policies_expression.expressionpolicy
+        state: present
+        identifiers:
+          name: "fluxer-major-events-policy"
+        attrs:
+          execution_logging: false
+          expression: |
+            event = request.context.get("event")
+            if not event:
+                return False
+
+            action = str(event.action or "")
+
+            # High-signal security & platform health events (always notify)
+            DIRECT_ACTIONS = {
+                "user_offboarded",
+                "impersonation_started",
+                "suspicious_request",
+                "invitation_used",
+                "configuration_error",
+                "policy_exception",
+                "property_mapping_exception",
+                "system_exception",
+                "update_available",
+            }
+            if action in DIRECT_ACTIONS:
+                return True
+
+            # Model lifecycle changes scoped strictly to identity, RBAC, invites, apps & providers
+            if action not in ("model_created", "model_updated", "model_deleted"):
+                return False
+
+            ctx = event.context if isinstance(event.context, dict) else {}
+            model = ctx.get("model") if isinstance(ctx.get("model"), dict) else {}
+            app = str(model.get("app") or "")
+            model_name = str(model.get("model_name") or "")
+            key = f"{app}.{model_name}"
+
+            WATCHED_MODELS = {
+                "authentik_core.user",
+                "authentik_core.group",
+                "authentik_core.application",
+                "authentik_core.token",
+                "authentik_rbac.role",
+                "authentik_stages_invitation.invitation",
+            }
+            is_watched = (key in WATCHED_MODELS) or app.startswith("authentik_providers_")
+            if not is_watched:
+                return False
+
+            # Avoid duplicate/chatter updates on user objects during self-service enrollment
+            # or flow writes (model_created already fires for new users, and admin edits/group
+            # or role changes fire via /api/v3/ endpoints).
+            if action == "model_updated" and key == "authentik_core.user":
+                http_req = ctx.get("http_request") if isinstance(ctx.get("http_request"), dict) else {}
+                path = str(http_req.get("path") or "")
+                if not path.startswith("/api/v3/core/users/"):
+                    return False
+
+            # Consuming a single-use invite deletes it as AnonymousUser right alongside
+            # `invitation_used` + `model_created user`; only alert on explicit admin deletions.
+            if action == "model_deleted" and key == "authentik_stages_invitation.invitation":
+                actor = (event.user or {}).get("username", "") if isinstance(event.user, dict) else ""
+                if actor in ("", "AnonymousUser"):
+                    return False
+
+            return True
+
+      - id: fluxer-major-events-rule
+        model: authentik_events.notificationrule
+        state: present
+        identifiers:
+          name: "Fluxer Major Changes"
+        attrs:
+          destination_group: !Find [authentik_core.group, [name, "authentik Admins"]]
+          destination_event_user: false
+          severity: notice
+          transports:
+            - !KeyOf fluxer-webhook-transport
+
+      - id: fluxer-major-events-rule-binding
+        model: authentik_policies.policybinding
+        state: present
+        identifiers:
+          target: !KeyOf fluxer-major-events-rule
+          policy: !KeyOf fluxer-major-events-policy
+          order: 0
+        attrs:
+          enabled: true
+          negate: false
+          timeout: 30

@@ -30,6 +30,8 @@ resources:
   - authentik/authentik-freeipa-external-secret.yaml
   - authentik/authentik-freeipa-ldap-blueprint.yaml
   - authentik/authentik-k3s-oidc-blueprint.yaml
+  - authentik/authentik-notifications-external-secret.yaml
+  - authentik/authentik-notifications-blueprint.yaml
   - authentik/k3s-oidc-rbac.yaml
   - authentik/authentik-helm.yaml
   - authentik/authentik-middleware.yaml
@@ -59,6 +61,7 @@ resources:
   - external-secrets/vault-backend.yaml
   # flux-system
   - flux-system/discord-alerts.yaml
+  - flux-system/flux-webhook-external-secret.yaml
   - flux-system/flux-system-automation.yaml
   - flux-system/gotk-components.yaml
   - flux-system/gotk-sync.yaml

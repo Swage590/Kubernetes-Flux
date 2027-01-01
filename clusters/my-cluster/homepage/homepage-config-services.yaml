@@ -108,7 +108,7 @@ data:
           description: Distributed Block (RBD) & Filesystem (CephFS) Cluster Storage
           icon: /theme/icons/backend-ceph.png
       - Watchtower:
-          description: Automated Nightly Container Updates with Discord Notifications
+          description: Automated Nightly Container Updates with Fluxer Notifications
           icon: /theme/icons/backend-watchtower.png
     - Compute:
       - Shadow-Knight:
@@ -166,7 +166,7 @@ data:
           icon: /theme/icons/host-mariadb.png
           ping: 10.59.20.13
       - smtp:
-          description: LXC — SMTP Relay to Discord Webhook Service
+          description: LXC — SMTP Relay to Fluxer Webhook Service
           icon: /theme/icons/host-smtp.png
           ping: 10.59.20.15
       - op-connect:

@@ -64,6 +64,12 @@ spec:
             secretKeyRef:
               name: authentik-freeipa-ldap
               key: bind_password
+        # Fluxer major-event notification webhook synced from Vault KV via ESO
+        - name: FLUXER_NOTIFICATION_WEBHOOK_URL
+          valueFrom:
+            secretKeyRef:
+              name: authentik-notifications
+              key: webhook_url
       volumes:
         - name: theme-active
           persistentVolumeClaim:
@@ -85,6 +91,7 @@ spec:
         - authentik-fluxer-invite-blueprint
         - authentik-freeipa-ldap-blueprint
         - authentik-k3s-oidc-blueprint
+        - authentik-notifications-blueprint
 
     authentik:
       log_level: info
