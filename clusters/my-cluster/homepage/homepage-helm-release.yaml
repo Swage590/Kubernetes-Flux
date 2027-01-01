@@ -33,7 +33,7 @@ spec:
         gethomepage.dev/description: You're currently on this page!
         gethomepage.dev/enabled: "true"
         gethomepage.dev/group: Websites & Services
-        gethomepage.dev/icon: homepage.png
+        gethomepage.dev/icon: /theme/icons/app-homepage.png
         gethomepage.dev/name: Homepage
         kubernetes.io/ingress.class: traefik
         traefik.ingress.kubernetes.io/router.entrypoints: websecure

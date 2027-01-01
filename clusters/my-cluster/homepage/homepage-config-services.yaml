@@ -10,106 +10,106 @@ data:
           app: authentik-server
           description: Single Sign-On & Identity Provider
           href: https://auth.swages.net
-          icon: authentik.png
+          icon: /theme/icons/app-authentik.png
           namespace: authentik
       - Swage's Blog:
           app: swages-blog
           description: Personal Blog & Website
           href: https://blog.swages.net
-          icon: mdi-post-outline
+          icon: /theme/icons/app-blog.png
           namespace: default
       - Bookstack:
           app: bookstack
           description: Documentation Wiki
           href: https://bookstack.swages.net
-          icon: /icons/bookstack_favicon.ico
+          icon: /theme/icons/app-bookstack.png
           namespace: default
       - Windmill:
           app: windmill-app
           description: Script & Workflow Automation Platform
           href: https://windmill.swages.net
-          icon: windmill.png
+          icon: /theme/icons/app-windmill.png
           namespace: windmill
       - Fluxer:
           app: fluxer
           description: Self-Hosted Chat, Voice & Video
           href: https://chat.swages.net
-          icon: mdi-forum-outline
+          icon: /theme/icons/app-fluxer.png
           namespace: fluxer
       - Photoprism:
           app: photoprism
           description: Self-Hosted Google Photos!
           href: https://photoprism.swages.net/
-          icon: /icons/photoprism_logo.svg
+          icon: /theme/icons/app-photoprism.png
           namespace: default
       - Status Page (Gatus):
           app: gatus
           description: GitOps Uptime Monitoring & Status Portal
           href: https://status.swages.net
-          icon: /theme/icons/app-uptime-kuma.png
+          icon: /theme/icons/app-gatus.png
           namespace: gatus
       - Home Assistant:
           description: Home IoT Hub & Automation System
           href: https://ha.swages.net
-          icon: /icons/home_assistant_favicon.ico
+          icon: /theme/icons/app-home-assistant.png
           ping: 10.59.30.12
       - Emby:
           description: Media Server
           href: https://emby.swages.net
-          icon: emby.png
+          icon: /theme/icons/app-emby.png
           ping: 10.59.20.30
       - Radarr:
           description: Movie Collection Manager
           href: https://radarr.swages.net
-          icon: radarr.png
+          icon: /theme/icons/app-radarr.png
       - Sonarr:
           description: TV Series Collection Manager
           href: https://sonarr.swages.net
-          icon: sonarr.png
+          icon: /theme/icons/app-sonarr.png
       - Prowlarr:
           description: Indexer Manager
           href: https://prowlarr.swages.net
-          icon: prowlarr.png
+          icon: /theme/icons/app-prowlarr.png
       - qBittorrent:
           description: Download Client (lust)
           href: http://lust.swage:8080
-          icon: qbittorrent.png
+          icon: /theme/icons/app-qbittorrent.png
       - Cleanuparr:
           description: Queue & Media Cleanup Automation
           href: http://lust.swage:11011
-          icon: mdi-broom
+          icon: /theme/icons/app-cleanuparr.png
       - Hermes:
           description: AI Management Plane & Kanban
           href: https://hermes.swages.net
-          icon: mdi-robot-outline
+          icon: /theme/icons/host-hermes.png
           ping: 10.59.20.14
       - HashiCorp Vault:
           description: Secrets, PKI & SSH CA (Raft HA VIP)
           href: https://vault.swage:8200/ui/
-          icon: vault.png
+          icon: /theme/icons/host-vault.png
           ping: 10.59.20.230
       - LLM Pool:
           description: Pooled llama.cpp Inference (lust + greed)
           href: http://llm.swage
-          icon: mdi-brain
+          icon: /theme/icons/app-llm-pool.png
     - Backend:
       - Traefik:
           app: traefik
           description: You're connected through this Reverse Proxy! (10.59.20.70)
-          icon: /icons/traefik_favicon.png
+          icon: /theme/icons/backend-traefik.png
           namespace: default
       - MetalLB:
           description: Bare-Metal Kubernetes Load Balancer (10.59.20.70-79)
-          icon: metallb.png
+          icon: /theme/icons/backend-metallb.png
       - Flux CD:
           description: GitOps Continuous Delivery & Image Automation
-          icon: flux-cd.png
+          icon: /theme/icons/backend-flux.png
       - Ceph Storage:
           description: Distributed Block (RBD) & Filesystem (CephFS) Cluster Storage
-          icon: ceph.png
+          icon: /theme/icons/backend-ceph.png
       - Watchtower:
           description: Automated Nightly Container Updates with Discord Notifications
-          icon: watchtower.png
+          icon: /theme/icons/backend-watchtower.png
     - Compute:
       - Shadow-Knight:
           description: K3s Master Node 1 (Pinned to Knight - 2 vCPU, 8GB RAM)
@@ -117,95 +117,95 @@ data:
           ping: 10.59.20.221
       - Shadow-Warrior:
           description: K3s Master Node 2 (Pinned to Warrior - 2 vCPU, 8GB RAM)
-          icon: k3s.png
+          icon: /theme/icons/host-shadow-warrior.png
           ping: 10.59.20.222
       - Shadow-Paladin:
           description: K3s Master Node 3 (Pinned to Paladin - 2 vCPU, 8GB RAM)
-          icon: k3s.png
+          icon: /theme/icons/host-shadow-paladin.png
           ping: 10.59.20.223
       - Shadow-Barbarian:
           description: K3s Worker Node 1 (Pinned to Barbarian - 2 vCPU, 8GB RAM)
-          icon: k3s.png
+          icon: /theme/icons/host-shadow-barbarian.png
           ping: 10.59.20.224
       - Vault-1:
           description: VM — HashiCorp Vault Raft Node 1 (Keepalived prio 110)
-          icon: vault.png
+          icon: /theme/icons/host-vault.png
           ping: 10.59.20.231
       - Vault-2:
           description: VM — HashiCorp Vault Raft Node 2 (Keepalived prio 100)
-          icon: vault.png
+          icon: /theme/icons/host-vault.png
           ping: 10.59.20.232
       - Vault-3:
           description: VM — HashiCorp Vault Raft Node 3 (Keepalived prio 90)
-          icon: vault.png
+          icon: /theme/icons/host-vault.png
           ping: 10.59.20.233
       - IPA-1:
           description: VM — FreeIPA Identity Server 1 (Rocky 10)
           href: https://ipa-1.id.swages.net
-          icon: mdi-shield-account-outline
+          icon: /theme/icons/host-ipa.png
           ping: 10.59.20.241
       - IPA-2:
           description: VM — FreeIPA Identity Replica 2 (Rocky 10)
           href: https://ipa-2.id.swages.net
-          icon: mdi-shield-account-outline
+          icon: /theme/icons/host-ipa.png
           ping: 10.59.20.242
       - k3s-lb:
           description: LXC — K3s Control Plane API Load Balancer (nginx :6443)
-          icon: k3s.png
+          icon: /theme/icons/host-k3s-lb.png
           ping: 10.59.20.10
       - postgres:
           description: LXC — PostgreSQL 17 (Authentik, Windmill & Gatus databases)
-          icon: mdi-elephant
+          icon: /theme/icons/host-postgres.png
           ping: 10.59.20.11
       - obsidian-sync:
           description: LXC — Obsidian Vault Sync to CephFS (15s timer)
-          icon: mdi-note-text-outline
+          icon: /theme/icons/host-obsidian-sync.png
           ping: 10.59.20.12
       - mariadb:
           description: LXC — MariaDB 11.8 (k3s datastore, BookStack, PhotoPrism)
-          icon: /icons/mariadb_favicon.ico
+          icon: /theme/icons/host-mariadb.png
           ping: 10.59.20.13
       - smtp:
           description: LXC — SMTP Relay to Discord Webhook Service
-          icon: mdi-email-fast-outline
+          icon: /theme/icons/host-smtp.png
           ping: 10.59.20.15
       - op-connect:
           description: HA VM — 1Password Connect (2 vCPU, 2GB RAM)
-          icon: onepassword.png
+          icon: /theme/icons/host-op-connect.png
           ping: 10.59.20.7
       - Storehouse:
           description: LXC (CT 100) — CephFS Sharedrive SMB/Samba Share (2 vCPU, 512MB RAM, 4GB disk)
-          icon: samba.png
+          icon: /theme/icons/host-storehouse.png
           ping: 10.59.20.20
     - Physical Hardware:
       - Knight:
           description: Proxmox VE & Ceph Monitor Node 1
           href: https://knight.swage:8006/
-          icon: proxmox.png
+          icon: /theme/icons/host-knight.png
           ping: 10.59.20.21
       - Warrior:
           description: Proxmox VE & Ceph Monitor Node 2
           href: https://warrior.swage:8006/
-          icon: proxmox.png
+          icon: /theme/icons/host-warrior.png
           ping: 10.59.20.22
       - Paladin:
           description: Proxmox VE & Ceph Monitor Node 3
           href: https://paladin.swage:8006/
-          icon: proxmox.png
+          icon: /theme/icons/host-paladin.png
           ping: 10.59.20.23
       - Barbarian:
           description: Proxmox VE & Ceph Monitor Node 4
           href: https://barbarian.swage:8006/
-          icon: proxmox.png
+          icon: /theme/icons/host-barbarian.png
           ping: 10.59.20.24
       - lust:
           description: Media/Servarr Host & RTX 3060 llama.cpp Worker
-          icon: mdi-server
+          icon: /theme/icons/host-lust.png
           ping: 10.59.20.30
       - Home Assistant Host:
           description: Dedicated Dell MFF Mini PC running Home Assistant OS
           href: https://ha.swages.net
-          icon: /icons/home_assistant_favicon.ico
+          icon: /theme/icons/app-home-assistant.png
           ping: 10.59.30.12
       - Ubiquiti Cloud Gateway Max:
           description: Router, Firewall, IDS/IPS, NVR, Door Controller, and VPN

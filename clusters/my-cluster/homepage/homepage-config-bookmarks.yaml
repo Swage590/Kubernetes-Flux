@@ -8,25 +8,25 @@ data:
     - Bookmarks:
       - Homepage:
         - href: https://homepage.swages.net
-          icon: homepage.png
+          icon: /theme/icons/app-homepage.png
       - Swage's Blog:
         - href: https://blog.swages.net
-          icon: mdi-post-outline
+          icon: /theme/icons/app-blog.png
       - Bookstack:
         - href: https://bookstack.swages.net
-          icon: /icons/bookstack_favicon.ico
+          icon: /theme/icons/app-bookstack.png
       - Windmill:
         - href: https://windmill.swages.net
-          icon: windmill.png
+          icon: /theme/icons/app-windmill.png
       - Photoprism:
         - href: https://photoprism.swages.net
-          icon: /icons/photoprism_logo.svg
+          icon: /theme/icons/app-photoprism.png
       - Status Page:
         - href: https://status.swages.net
-          icon: /theme/icons/app-uptime-kuma.png
+          icon: /theme/icons/app-gatus.png
       - Home Assistant:
         - href: https://ha.swages.net
-          icon: /icons/home_assistant_favicon.ico
+          icon: /theme/icons/app-home-assistant.png
       - Proxmox VE:
         - href: https://knight.swage:8006/
-          icon: proxmox.png
+          icon: /theme/icons/app-proxmox.png
