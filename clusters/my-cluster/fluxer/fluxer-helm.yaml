@@ -88,11 +88,25 @@ spec:
 
     config:
       FLUXER_UPDATE_CHECK: "true"
+      # Authentik OIDC SSO (split DNS resolves auth.swages.net -> 10.59.20.70)
       FLUXER_SSO_ENABLED: "true"
+      FLUXER_SSO_AUTO_PROVISION: "true"
+      FLUXER_SSO_DISPLAY_NAME: "The Expedition SSO"
       FLUXER_SSO_ISSUER: "https://auth.swages.net/application/o/fluxer/"
       FLUXER_SSO_CLIENT_ID: "lhOnDdsWoDfYDOOrKx5W49ry8MxFX9Rz9pWIbI4G"
-      # Split DNS resolves auth.swages.net -> 10.59.20.70 (RFC1918)
       FLUXER_SSO_ALLOW_PRIVATE_ADDRESSES: "true"
+      # Expedition Branding (served from CephFS active theme via assets.swages.net)
+      FLUXER_APP_PRODUCT_NAME: "Expedition Chat"
+      FLUXER_PASSKEY_RP_NAME: "Expedition Chat"
+      FLUXER_APP_THEME_COLOR: "#3BA87A"
+      FLUXER_APP_FAVICON_URL: "https://assets.swages.net/brand/favicon-512.png"
+      FLUXER_APP_FAVICON_DARK_URL: "https://assets.swages.net/brand/favicon-512.png"
+      FLUXER_APP_ICON_URL: "https://assets.swages.net/brand/crest-emblem.png"
+      FLUXER_APP_SYMBOL_URL: "https://assets.swages.net/brand/crest-emblem.png"
+      FLUXER_APP_LOGO_URL: "https://assets.swages.net/brand/crest-wide.png"
+      FLUXER_APP_WORDMARK_URL: "https://assets.swages.net/brand/crest-wide.png"
+      FLUXER_APP_SIGN_IN_BACKDROP_URL: "https://assets.swages.net/backdrops/authentik-login.webp"
+      FLUXER_APP_STATUS_PAGE_URL: "https://status.swages.net"
 
     resources:
       requests:
