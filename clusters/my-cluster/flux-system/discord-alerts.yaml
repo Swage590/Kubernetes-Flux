@@ -28,12 +28,15 @@ spec:
     - kind: ImageUpdateAutomation # Notify when a container is updated
       name: '*'
   inclusionList:
-    # Catches messages about manifests being updated
-    - "Configured"
-    - "Reconciliation finished"
-    # Catches ImageUpdateAutomation Git Commits
-    - "pushed commit"
-    # Generic catch-all for errors and failures
-    - "error"
-    - "failed"
+    # Real kustomize-controller manifest changes (created/configured/deleted/pruned)
+    - "(?i)(created|configured|deleted|pruned)"
+    # Real HelmRelease lifecycle changes
+    - "(?i)Helm (install|upgrade|rollback|uninstall) succeeded"
+    # ImageUpdateAutomation Git commits
+    - "(?i)pushed commit"
+    # Errors and failures
+    - "(?i)(error|failed|timeout)"
+  exclusionList:
+    # Suppress routine 10m no-op reconciliation ticks
+    - "(?i)^Reconciliation finished"
   suspend: false
