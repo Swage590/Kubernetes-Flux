@@ -1,0 +1,116 @@
+# Static CephFS mounts for unified user avatars synced from Fluxer:
+# - `/sharedrive/Lab/avatars` mounted RO in `theme-assets` (served at https://assets.swages.net/avatars/)
+# - `/sharedrive/Lab/avatars` mounted RW in `windmill-worker` (`/mnt/avatars`)
+# - `/sharedrive/Lab/fluxer/avatars` mounted RO in `windmill-worker` (`/mnt/fluxer-default-avatars`)
+#   so users without a custom Fluxer avatar get their exact CS:GO default avatar (`user_id % 6`).
+
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: avatars-default-cephfs-pv
+spec:
+  capacity:
+    storage: 1Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  csi:
+    driver: cephfs.csi.ceph.com
+    volumeHandle: 0001-0024-6f1b27de-7ad8-4953-91e0-a8fe3acec547-0000000000000001-avatars-default
+    nodeStageSecretRef:
+      name: csi-cephfs-sharedrive-secret
+      namespace: default
+    volumeAttributes:
+      clusterID: "6f1b27de-7ad8-4953-91e0-a8fe3acec547"
+      fsName: "cephfs"
+      staticVolume: "true"
+      rootPath: "/sharedrive/Lab/avatars"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: avatars-cephfs-pvc
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 1Gi
+  volumeName: avatars-default-cephfs-pv
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: avatars-windmill-cephfs-pv
+spec:
+  capacity:
+    storage: 1Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  csi:
+    driver: cephfs.csi.ceph.com
+    volumeHandle: 0001-0024-6f1b27de-7ad8-4953-91e0-a8fe3acec547-0000000000000001-avatars-windmill
+    nodeStageSecretRef:
+      name: csi-cephfs-sharedrive-secret
+      namespace: default
+    volumeAttributes:
+      clusterID: "6f1b27de-7ad8-4953-91e0-a8fe3acec547"
+      fsName: "cephfs"
+      staticVolume: "true"
+      rootPath: "/sharedrive/Lab/avatars"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: windmill-avatars-cephfs-pvc
+  namespace: windmill
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 1Gi
+  volumeName: avatars-windmill-cephfs-pv
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: fluxer-default-avatars-windmill-cephfs-pv
+spec:
+  capacity:
+    storage: 1Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  csi:
+    driver: cephfs.csi.ceph.com
+    volumeHandle: 0001-0024-6f1b27de-7ad8-4953-91e0-a8fe3acec547-0000000000000001-fluxer-default-avatars-windmill
+    nodeStageSecretRef:
+      name: csi-cephfs-sharedrive-secret
+      namespace: default
+    volumeAttributes:
+      clusterID: "6f1b27de-7ad8-4953-91e0-a8fe3acec547"
+      fsName: "cephfs"
+      staticVolume: "true"
+      rootPath: "/sharedrive/Lab/fluxer/avatars"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: windmill-fluxer-default-avatars-cephfs-pvc
+  namespace: windmill
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 1Gi
+  volumeName: fluxer-default-avatars-windmill-cephfs-pv

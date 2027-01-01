@@ -80,6 +80,11 @@ spec:
           value: "https://auth.swages.net/application/o/bookstack/"
         - name: OIDC_ISSUER_DISCOVER
           value: "true"
+        # Sync user avatars from Fluxer via Authentik OIDC + assets.swages.net mirror
+        - name: OIDC_FETCH_AVATAR
+          value: "true"
+        - name: AVATAR_URL
+          value: "https://assets.swages.net/avatars/by-hash/${hash}.png"
         # Load DB_HOST, DB_USER, DB_PASS, & DB_DATABASE from secret
         envFrom:
         - secretRef:

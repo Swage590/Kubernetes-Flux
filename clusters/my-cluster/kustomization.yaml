@@ -12,6 +12,7 @@ resources:
   - Bookstack/bookstack-ingress.yaml
   - Bookstack/bookstack-service.yaml
   - Bookstack/bookstack.yaml
+  - Bookstack/bookstack-windmill-rbac.yaml
   # External-Ingress
   - External-Ingress/Emby-Ingress.yaml
   - External-Ingress/Hermes-Ingress.yaml
@@ -105,6 +106,7 @@ resources:
   - windmill/windmill-helm.yaml
   # themes (CephFS active theme mounts + static asset server)
   - themes/themes-cephfs-mounts.yaml
+  - themes/avatars-cephfs-mounts.yaml
   - themes/theme-assets-server.yaml
   # traefik
   - traefik/error-pages.yaml

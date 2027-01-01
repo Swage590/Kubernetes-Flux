@@ -16,6 +16,12 @@ data:
       labels:
         blueprints.goauthentik.io/instantiate: "true"
     entries:
+      - model: authentik_admin.systemsettings
+        state: present
+        identifiers:
+          id: true
+        attrs:
+          avatars: "attributes.avatar,gravatar,initials"
       - model: authentik_brands.brand
         state: present
         identifiers:

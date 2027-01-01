@@ -114,12 +114,23 @@ spec:
             - name: obsidian-vault
               persistentVolumeClaim:
                 claimName: windmill-obsidian-cephfs-pvc
+            - name: avatars
+              persistentVolumeClaim:
+                claimName: windmill-avatars-cephfs-pvc
+            - name: fluxer-default-avatars
+              persistentVolumeClaim:
+                claimName: windmill-fluxer-default-avatars-cephfs-pvc
           volumeMounts:
             - name: swage-ca-cert
               mountPath: /etc/ssl/swage
               readOnly: true
             - name: obsidian-vault
               mountPath: /mnt/obsidian
+            - name: avatars
+              mountPath: /mnt/avatars
+            - name: fluxer-default-avatars
+              mountPath: /mnt/fluxer-default-avatars
+              readOnly: true
           extraEnv:
             - name: TZ
               value: "America/New_York"
