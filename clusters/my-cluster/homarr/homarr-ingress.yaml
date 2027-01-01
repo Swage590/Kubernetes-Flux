@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: homarr-ingress
+  namespace: homarr
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    gatus.home-operations.com/endpoint: |
+      name: Homarr (Trial)
+      group: Websites & Services
+      path: /api/health/ready
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: homarr.swages.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: homarr
+                port:
+                  number: 7575
+  tls:
+    - hosts:
+        - homarr.swages.net

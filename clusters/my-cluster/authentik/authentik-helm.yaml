@@ -70,6 +70,12 @@ spec:
             secretKeyRef:
               name: authentik-notifications
               key: webhook_url
+        # Homarr OIDC client secret synced from Vault KV via ESO
+        - name: HOMARR_OIDC_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: authentik-homarr-oidc
+              key: client_secret
       volumes:
         - name: theme-active
           persistentVolumeClaim:
@@ -90,6 +96,7 @@ spec:
         - authentik-branding-blueprint
         - authentik-fluxer-invite-blueprint
         - authentik-freeipa-ldap-blueprint
+        - authentik-homarr-oidc-blueprint
         - authentik-k3s-oidc-blueprint
         - authentik-notifications-blueprint
 

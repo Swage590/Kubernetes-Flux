@@ -1,0 +1,56 @@
+---
+# Declarative Authentik OIDC provider & application for Homarr (trial at
+# https://homarr.swages.net). Confidential authorization_code client emitting
+# `preferred_username`, `email`, and FreeIPA-synced `groups` via `scope-profile`
+# for Homarr per-board RBAC.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authentik-homarr-oidc-blueprint
+  namespace: authentik
+data:
+  homarr-oidc.yaml: |
+    version: 1
+    metadata:
+      name: Homarr OIDC Provider & Application
+      labels:
+        blueprints.goauthentik.io/instantiate: "true"
+    entries:
+      - id: homarr-oidc-provider
+        model: authentik_providers_oauth2.oauth2provider
+        state: present
+        identifiers:
+          name: "Homarr OIDC"
+        attrs:
+          client_type: "confidential"
+          client_id: "homarr-oidc"
+          client_secret: !Env HOMARR_OIDC_CLIENT_SECRET
+          grant_types:
+            - "authorization_code"
+            - "refresh_token"
+          sub_mode: "user_username"
+          signing_key: !Find [authentik_crypto.certificatekeypair, [name, "authentik Self-signed Certificate"]]
+          authorization_flow: !Find [authentik_flows.flow, [slug, "default-provider-authorization-implicit-consent"]]
+          invalidation_flow: !Find [authentik_flows.flow, [slug, "default-provider-invalidation-flow"]]
+          access_token_validity: "hours=1"
+          refresh_token_validity: "days=30"
+          redirect_uris:
+            - matching_mode: "strict"
+              url: "https://homarr.swages.net/api/auth/callback/oidc"
+              redirect_uri_type: "authorization"
+          property_mappings:
+            - !Find [authentik_providers_oauth2.scopemapping, [managed, "goauthentik.io/providers/oauth2/scope-openid"]]
+            - !Find [authentik_providers_oauth2.scopemapping, [managed, "goauthentik.io/providers/oauth2/scope-email"]]
+            - !Find [authentik_providers_oauth2.scopemapping, [managed, "goauthentik.io/providers/oauth2/scope-profile"]]
+            - !Find [authentik_providers_oauth2.scopemapping, [managed, "goauthentik.io/providers/oauth2/scope-offline_access"]]
+
+      - model: authentik_core.application
+        state: present
+        identifiers:
+          slug: "homarr"
+        attrs:
+          name: "Homarr (Trial)"
+          provider: !KeyOf homarr-oidc-provider
+          meta_launch_url: "https://homarr.swages.net"
+          meta_icon: "https://assets.swages.net/icons/app-homepage.png"
+          policy_engine_mode: "any"

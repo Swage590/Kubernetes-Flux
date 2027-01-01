@@ -29,6 +29,8 @@ resources:
   - authentik/authentik-fluxer-invite-blueprint.yaml
   - authentik/authentik-freeipa-external-secret.yaml
   - authentik/authentik-freeipa-ldap-blueprint.yaml
+  - authentik/authentik-homarr-oidc-external-secret.yaml
+  - authentik/authentik-homarr-oidc-blueprint.yaml
   - authentik/authentik-k3s-oidc-blueprint.yaml
   - authentik/authentik-notifications-external-secret.yaml
   - authentik/authentik-notifications-blueprint.yaml
@@ -84,6 +86,11 @@ resources:
   - gatus/gatus-deployment.yaml
   - gatus/gatus-heartbeat-cronjob.yaml
   - gatus/gatus-ingress.yaml
+  # homarr (Trial dashboard with Authentik OIDC + PostgreSQL)
+  - homarr/homarr-namespace.yaml
+  - homarr/homarr-external-secret.yaml
+  - homarr/homarr-helm.yaml
+  - homarr/homarr-ingress.yaml
   # homepage
   - homepage/homepage-cephfs-mounts.yaml
   - homepage/homepage-config-bookmarks.yaml

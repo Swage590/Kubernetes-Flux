@@ -1,0 +1,126 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: homarr-labs
+  namespace: homarr
+spec:
+  interval: 30m
+  url: https://homarr-labs.github.io/charts
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: homarr
+  namespace: homarr
+spec:
+  interval: 15m
+  timeout: 10m
+  driftDetection:
+    mode: enabled
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  chart:
+    spec:
+      chart: homarr
+      version: ">=8.47.1"
+      sourceRef:
+        kind: HelmRepository
+        name: homarr-labs
+        namespace: homarr
+  # Mount the trust-manager Vault Root/Intermediate CA bundle (`vault-ca-cert`)
+  # into `/appdata/trusted-certificates` so Homarr trusts internal `*.swage`
+  # HTTPS services (Proxmox VE, Vault, FreeIPA, etc.) cleanly.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: homarr
+            patch: |
+              - op: add
+                path: /spec/template/spec/volumes
+                value:
+                  - name: vault-ca-cert
+                    configMap:
+                      name: vault-ca-cert
+              - op: add
+                path: /spec/template/spec/containers/0/volumeMounts
+                value:
+                  - name: vault-ca-cert
+                    mountPath: /appdata/trusted-certificates/swage-vault-ca.crt
+                    subPath: ca.crt
+                    readOnly: true
+  values:
+    replicaCount: 1
+
+    # External PostgreSQL 17 on postgres.swage (10.59.20.11:5432), covered by
+    # daily pg_dumpall backups. Credentials synced from Vault via ESO.
+    database:
+      type: postgresql
+      migrationEnabled: true
+
+    envSecrets:
+      dbCredentials:
+        existingSecret: "homarr-secrets"
+        dbUrlKey: "db-url"
+      dbEncryption:
+        existingSecret: "homarr-secrets"
+        key: "db-encryption-key"
+      authOidcCredentials:
+        existingSecret: "homarr-secrets"
+        oidcClientId: "oidc-client-id"
+        oidcClientSecret: "oidc-client-secret"
+
+    env:
+      TZ: "America/New_York"
+      LOG_LEVEL: "info"
+      # Both OIDC and local credentials enabled during initial onboarding so
+      # admin group mapping can be bootstrapped cleanly; can narrow to "oidc"
+      # once Authentik `homelab-admins` group permissions are verified.
+      AUTH_PROVIDERS: "oidc,credentials"
+      AUTH_OIDC_ISSUER: "https://auth.swages.net/application/o/homarr/"
+      AUTH_OIDC_CLIENT_NAME: "The Expedition SSO"
+      AUTH_OIDC_AUTO_LOGIN: "false"
+      AUTH_OIDC_SCOPE_OVERWRITE: "openid email profile"
+      AUTH_OIDC_GROUPS_ATTRIBUTE: "groups"
+
+    # Enable read-only Kubernetes cluster integration (Tools -> Kubernetes)
+    rbac:
+      enabled: true
+
+    # Managed via sibling homarr-ingress.yaml so Traefik uses cluster-wide
+    # TLSStore/default (swages-net-tls) and gatus-sidecar auto-discovers it.
+    ingress:
+      enabled: false
+
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        memory: 1Gi
+---
+apiVersion: notification.toolkit.fluxcd.io/v1beta3
+kind: Alert
+metadata:
+  name: helm-homarr
+  namespace: flux-system
+spec:
+  providerRef:
+    name: discord-flux-chan
+  eventSeverity: info
+  eventSources:
+    - kind: HelmRepository
+      name: homarr-labs
+      namespace: homarr
+    - kind: HelmChart
+      name: homarr-homarr
+      namespace: homarr
+    - kind: HelmRelease
+      name: homarr
+      namespace: homarr
