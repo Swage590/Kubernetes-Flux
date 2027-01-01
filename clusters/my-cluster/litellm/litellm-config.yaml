@@ -51,3 +51,6 @@ data:
 
     general_settings:
       disable_spend_logs: true
+      # LAN-only pool (Traefik litellm-lan-only IP allowlist; zero cloud API keys).
+      # Keeps drop-in compatibility with unauthenticated local OpenAI clients.
+      dangerously_permit_weak_or_unset_master_key: true
