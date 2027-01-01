@@ -33,6 +33,20 @@ spec:
         kind: HelmRepository
         name: fluxer
         namespace: fluxer
+  # Workaround for Ubuntu/k3s containerd stacked AppArmor blocking internal
+  # process signals (tini -> fluxerd EACCES) and Unix socket mediation (/run/fluxer/fluxerd.sock),
+  # matching authentik-helm.yaml.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: StatefulSet
+              name: fluxer
+            patch: |
+              - op: add
+                path: /spec/template/spec/securityContext/appArmorProfile
+                value:
+                  type: Unconfined
   values:
     domain: chat.swages.net
 
