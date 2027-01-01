@@ -18,7 +18,7 @@ rules:
   - apiGroups: [""]
     resources: ["pods/exec"]
     resourceNames: ["fluxer-0"]
-    verbs: ["create"]
+    verbs: ["get", "create"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
