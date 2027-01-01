@@ -24,3 +24,41 @@ spec:
   tls:
     - hosts:
         - chat.swages.net
+---
+# Workaround for upstream fluxerapp/flutter_client bug in Android push media
+# alignment (_replaceUriAuthority drops the /media path prefix on single-domain
+# self-hosted instances, requesting /icons/<id>/<hash> instead of /media/icons/...).
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: media-prefix
+  namespace: fluxer
+spec:
+  addPrefix:
+    prefix: /media
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fluxer-icons-rewrite-ingress
+  namespace: fluxer
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.middlewares: fluxer-media-prefix@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: chat.swages.net
+      http:
+        paths:
+          - path: /icons
+            pathType: Prefix
+            backend:
+              service:
+                name: fluxer
+                port:
+                  name: http
+  tls:
+    - hosts:
+        - chat.swages.net
