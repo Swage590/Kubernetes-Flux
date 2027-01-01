@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fluxer-ingress
+  namespace: fluxer
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    gatus.home-operations.com/endpoint: |
+      name: Fluxer
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: chat.swages.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: fluxer
+                port:
+                  name: http
+  tls:
+    - hosts:
+        - chat.swages.net

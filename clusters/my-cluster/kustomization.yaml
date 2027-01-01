@@ -57,6 +57,13 @@ resources:
   - flux-system/flux-system-automation.yaml
   - flux-system/gotk-components.yaml
   - flux-system/gotk-sync.yaml
+  # fluxer (Self-hosted chat, voice & video)
+  - fluxer/fluxer-namespace.yaml
+  - fluxer/fluxer-external-secret.yaml
+  - fluxer/fluxer-helm.yaml
+  - fluxer/fluxer-ingress.yaml
+  - fluxer/fluxer-alerts.yaml
+  - fluxer/fluxer-windmill-rbac.yaml
   # gatus (GitOps status page replacing Uptime Kuma)
   - gatus/gatus-namespace.yaml
   - gatus/gatus-ca-bundle.yaml

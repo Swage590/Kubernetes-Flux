@@ -48,6 +48,10 @@ spec:
       kubernetesCRD:
         allowExternalNameServices: true
 
+    # Allow slower/larger media uploads (e.g. Fluxer attachments) beyond Traefik v3's 60s default
+    additionalArguments:
+      - "--entryPoints.websecure.transport.respondingTimeouts.readTimeout=300s"
+
     ports:
       websecure:
         http:

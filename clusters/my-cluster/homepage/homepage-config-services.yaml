@@ -30,6 +30,12 @@ data:
           href: https://windmill.swages.net
           icon: windmill.png
           namespace: windmill
+      - Fluxer:
+          app: fluxer
+          description: Self-Hosted Chat, Voice & Video
+          href: https://chat.swages.net
+          icon: mdi-forum-outline
+          namespace: fluxer
       - Photoprism:
           app: photoprism
           description: Self-Hosted Google Photos!

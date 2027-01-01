@@ -1,0 +1,91 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: fluxer
+  namespace: fluxer
+spec:
+  type: oci
+  interval: 30m
+  url: oci://ghcr.io/fluxerapp/charts
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: fluxer
+  namespace: fluxer
+spec:
+  interval: 15m
+  timeout: 15m
+  driftDetection:
+    mode: enabled
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  chart:
+    spec:
+      chart: fluxer
+      version: "2026.1231.64307"
+      sourceRef:
+        kind: HelmRepository
+        name: fluxer
+        namespace: fluxer
+  values:
+    domain: chat.swages.net
+
+    edge:
+      mode: proxy
+      trustedProxies: private_ranges
+
+    # Managed via sibling fluxer-ingress.yaml so Traefik uses cluster-wide
+    # TLSStore/default (swages-net-tls) and gatus-sidecar auto-discovers it.
+    ingress:
+      enabled: false
+
+    # Bundled LiveKit WebRTC SFU on dedicated MetalLB VIP 10.59.20.71.
+    # Leave voice.publicIP and voice.service.loadBalancerIP empty so LiveKit
+    # discovers the outer public WAN IP via STUN instead of advertising 10.59.20.71.
+    voice:
+      mode: bundled
+      expose: loadBalancer
+      service:
+        annotations:
+          metallb.io/loadBalancerIPs: "10.59.20.71"
+
+    persistence:
+      size: 20Gi
+      storageClass: ceph-rbd
+
+    # Daily single-archive fluxerd backup at 10:00 UTC (05:00 EST / 06:00 EDT),
+    # outside evening chat hours and the 03:00-04:20 local node auto-reboot window.
+    backup:
+      schedule: daily
+      keep: 7
+      hour: 10
+      persistence:
+        enabled: true
+        size: 20Gi
+        storageClass: cephfs-k3s
+
+    existingSecret: fluxer-secrets
+
+    config:
+      FLUXER_UPDATE_CHECK: "true"
+      FLUXER_SSO_ENABLED: "true"
+      FLUXER_SSO_ISSUER: "https://auth.swages.net/application/o/fluxer/"
+      FLUXER_SSO_CLIENT_ID: "lhOnDdsWoDfYDOOrKx5W49ry8MxFX9Rz9pWIbI4G"
+      # Split DNS resolves auth.swages.net -> 10.59.20.70 (RFC1918)
+      FLUXER_SSO_ALLOW_PRIVATE_ADDRESSES: "true"
+
+    resources:
+      requests:
+        cpu: 250m
+        memory: 1Gi
+      limits:
+        memory: 3Gi
+
+    shmSize: 256Mi
+    terminationGracePeriodSeconds: 130
