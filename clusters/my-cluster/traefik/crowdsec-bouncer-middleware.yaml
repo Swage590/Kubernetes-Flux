@@ -1,0 +1,30 @@
+---
+# CrowdSec Traefik HTTP Bouncer Middleware (Phase 1B).
+#
+# Runs in `stream` mode (60s sync from k3s CrowdSec LAPI) with the bouncer API
+# key loaded from the ESO-mounted secret file `/etc/traefik/crowdsec/bouncer_api_key`.
+# Internal homelab LAN, WireGuard VPN, and k3s CIDRs bypass the bouncer via
+# `clientTrustedIPs` (dynamic WAN IP is intentionally NOT allowlisted).
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: crowdsec-bouncer
+  namespace: default
+spec:
+  plugin:
+    bouncer:
+      enabled: true
+      crowdsecMode: stream
+      crowdsecLapiScheme: http
+      crowdsecLapiHost: "crowdsec-service.crowdsec.svc.cluster.local:8080"
+      crowdsecLapiKeyFile: "/etc/traefik/crowdsec/bouncer_api_key"
+      updateIntervalSeconds: 60
+      defaultDecisionSeconds: 60
+      httpTimeoutSeconds: 10
+      remediationStatusCode: 403
+      streamStartupBlock: false
+      clientTrustedIPs:
+        - "127.0.0.1/32"
+        - "10.59.0.0/16"
+        - "10.42.0.0/16"
+        - "10.43.0.0/16"

@@ -53,6 +53,19 @@ spec:
       kubernetesCRD:
         allowExternalNameServices: true
 
+    # Phase 1B: CrowdSec HTTP bouncer plugin for `websecure` (:443)
+    experimental:
+      plugins:
+        bouncer:
+          moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+          version: "v1.8.5"
+
+    # Mount ESO-synced bouncer API key secret for `crowdsecLapiKeyFile`
+    volumes:
+      - name: traefik-crowdsec-bouncer-secret
+        mountPath: /etc/traefik/crowdsec
+        type: secret
+
     # Structured JSON access logs for CrowdSec `crowdsecurity/traefik` parser.
     # Keep safe headers (`User-Agent` needed for scanner/bad-UA detection) while
     # dropping `Authorization`, `Cookie`, and all other headers by default.
@@ -78,6 +91,7 @@ spec:
       websecure:
         http:
           middlewares:
+            - default-crowdsec-bouncer@kubernetescrd
             - default-gateway-error-pages-middleware@kubernetescrd
       # Phase 0/4: TCP entrypoint for Warpgate native SSH (`warpgate.swages.net:2222`,
       # forwarded via IngressRouteTCP with PROXY Protocol v2 in Phase 4).

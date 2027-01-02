@@ -115,6 +115,7 @@ resources:
   - themes/avatars-cephfs-mounts.yaml
   - themes/theme-assets-server.yaml
   # traefik
+  - traefik/crowdsec-bouncer-middleware.yaml
   - traefik/error-pages.yaml
   - traefik/tlsstore.yaml
   - traefik/traefik-helm.yaml
