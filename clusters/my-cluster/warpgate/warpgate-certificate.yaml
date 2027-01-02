@@ -10,6 +10,7 @@ metadata:
   namespace: warpgate
 spec:
   secretName: warpgate-tls
+  commonName: warpgate.swage
   issuerRef:
     name: vault-pki
     kind: ClusterIssuer
