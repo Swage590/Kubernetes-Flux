@@ -131,3 +131,92 @@ data:
           _uid: "freeipa"
         attrs:
           crontab: "*/15 * * * *"
+
+      # Option 2: Zero-reset lazy password migration for promoted Fluxer-only
+      # friends (`guest-users`). When an existing Authentik user is added to
+      # FreeIPA WITHOUT running `ipa passwd`, FreeIPA omits `krbLastPwdChange`
+      # so Authentik preserves their local password. On their next Authentik
+      # password login, this policy verifies the submitted password against
+      # their local PasswordDevice, writes it to FreeIPA via `authentik-bind`
+      # (RFC 3062 + passSyncManagersDNs), and retires the local hash — fail-open
+      # so a transient LDAP hiccup never blocks login.
+      - id: freeipa-lazy-password-migration
+        model: authentik_policies_expression.expressionpolicy
+        state: present
+        identifiers:
+          name: "FreeIPA: Lazy Guest Password Migration"
+        attrs:
+          execution_logging: false
+          expression: |
+            import json
+            from datetime import UTC, datetime
+            from authentik.sources.ldap.models import LDAPSource
+            from authentik.sources.ldap.password import LDAPPasswordChanger
+            from authentik.stages.password.models import PasswordDevice
+
+            http_req = getattr(request, "http_request", None)
+            if not http_req or getattr(http_req, "method", "").upper() != "POST":
+                return True
+
+            flow_plan = request.context.get("flow_plan")
+            user = (
+                request.context.get("pending_user")
+                or (flow_plan.context.get("pending_user") if flow_plan else None)
+                or getattr(request, "user", None)
+            )
+            if not user or not getattr(user, "pk", None):
+                return True
+
+            # Only migrate linked FreeIPA guest-users who still have a local Authentik password
+            if not user.attributes.get("distinguishedName"):
+                return True
+            if not user.ak_groups.filter(name="guest-users").exists():
+                return True
+            if not user.has_usable_password():
+                return True
+            device = PasswordDevice.objects.filter(user=user).first()
+            if not device:
+                return True
+
+            try:
+                body = json.loads(http_req.body.decode("utf-8")) if http_req.body else {}
+            except Exception:
+                return True
+            raw_password = body.get("password")
+            if not raw_password or not device.check_password(raw_password):
+                return True
+
+            try:
+                source = LDAPSource.objects.filter(slug="freeipa", enabled=True).first()
+                if not source:
+                    return True
+                LDAPPasswordChanger(source).change_password(user, raw_password)
+                PasswordDevice.set_unusable_password(user, password_change_date=datetime.now(UTC))
+                ak_logger.info("Lazily migrated guest user password to FreeIPA", username=user.username)
+            except Exception as exc:
+                ak_logger.warning("FreeIPA lazy password migration failed (fail-open)", username=user.username, error=str(exc))
+            return True
+
+      - id: default-auth-password-binding
+        model: authentik_flows.flowstagebinding
+        state: present
+        identifiers:
+          target: !Find [authentik_flows.flow, [slug, "default-authentication-flow"]]
+          stage: !Find [authentik_stages_password.passwordstage, [name, "default-authentication-password"]]
+        attrs:
+          order: 20
+          evaluate_on_plan: false
+          re_evaluate_policies: true
+          policy_engine_mode: "all"
+
+      - model: authentik_policies.policybinding
+        state: present
+        identifiers:
+          target: !KeyOf default-auth-password-binding
+          policy: !KeyOf freeipa-lazy-password-migration
+        attrs:
+          order: 20
+          enabled: true
+          negate: false
+          failure_result: false
+          timeout: 30
