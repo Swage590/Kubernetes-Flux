@@ -76,6 +76,11 @@ spec:
       replicas: 1
       strategy:
         type: Recreate
+      # Ubuntu 26.04 containerd stacked AppArmor blocks rsync child-process
+      # signals during docker_start.sh staging copy (matching authentik/fluxer).
+      podSecurityContext:
+        appArmorProfile:
+          type: Unconfined
       envFrom:
         - secretRef:
             name: crowdsec-bouncers
@@ -110,6 +115,9 @@ spec:
 
     agent:
       enabled: true
+      podSecurityContext:
+        appArmorProfile:
+          type: Unconfined
       acquisition:
         - namespace: default
           podName: traefik-*
