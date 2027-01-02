@@ -31,6 +31,20 @@ data:
                 "warpgate_roles": [group.name for group in request.user.groups.all()]
             }
 
+      - id: warpgate-email-scope
+        model: authentik_providers_oauth2.scopemapping
+        state: present
+        identifiers:
+          name: "Warpgate: Verified Email"
+        attrs:
+          scope_name: "email"
+          description: "Emits admin-provisioned Authentik/FreeIPA user email as verified for Warpgate OIDC"
+          expression: |
+            return {
+                "email": request.user.email,
+                "email_verified": bool(request.user.email),
+            }
+
       - id: warpgate-oidc-provider
         model: authentik_providers_oauth2.oauth2provider
         state: present
@@ -58,7 +72,7 @@ data:
               redirect_uri_type: "authorization"
           property_mappings:
             - !Find [authentik_providers_oauth2.scopemapping, [managed, "goauthentik.io/providers/oauth2/scope-openid"]]
-            - !Find [authentik_providers_oauth2.scopemapping, [managed, "goauthentik.io/providers/oauth2/scope-email"]]
+            - !KeyOf warpgate-email-scope
             - !Find [authentik_providers_oauth2.scopemapping, [managed, "goauthentik.io/providers/oauth2/scope-profile"]]
             - !KeyOf warpgate-roles-scope
 
