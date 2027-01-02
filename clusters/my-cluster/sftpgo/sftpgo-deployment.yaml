@@ -122,13 +122,14 @@ spec:
             - name: SFTPGO_HTTPD__BINDINGS__0__OIDC__REDIRECT_BASE_URL
               value: "https://files.swages.net"
             - name: SFTPGO_HTTPD__BINDINGS__0__OIDC__SCOPES
-              value: "openid,profile,email,sftpgo"
+              value: "openid,profile,email"
             - name: SFTPGO_HTTPD__BINDINGS__0__OIDC__USERNAME_FIELD
               value: "preferred_username"
+            # Leave role_field empty + implicit_roles=true so SFTPGo infers WebClient
+            # (user `swage`) vs WebAdmin (admin `swage`) from the login endpoint.
+            # Access is strictly gated to `homelab-admins` in Authentik.
             - name: SFTPGO_HTTPD__BINDINGS__0__OIDC__ROLE_FIELD
-              value: "sftpgo_role"
-            # Infer WebClient (user) vs WebAdmin (admin) from the login endpoint so
-            # homelab-admins can sign into both portals with the same Authentik SSO app.
+              value: ""
             - name: SFTPGO_HTTPD__BINDINGS__0__OIDC__IMPLICIT_ROLES
               value: "true"
             - name: SFTPGO_HTTPD__BINDINGS__0__OIDC__CLIENT_ID
