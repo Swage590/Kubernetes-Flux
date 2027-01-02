@@ -93,6 +93,7 @@ spec:
 
     blueprints:
       configMaps:
+        - authentik-app-policies-blueprint
         - authentik-branding-blueprint
         - authentik-fluxer-invite-blueprint
         - authentik-freeipa-ldap-blueprint

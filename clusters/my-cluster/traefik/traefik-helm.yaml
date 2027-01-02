@@ -44,9 +44,31 @@ spec:
     commonLabels:
       app: traefik
 
+    # Phase 0 (CrowdSec + Warpgate): run on every MetalLB L2 speaker node so
+    # `externalTrafficPolicy: Local` preserves real external client IPs.
+    deployment:
+      kind: DaemonSet
+
     providers:
       kubernetesCRD:
         allowExternalNameServices: true
+
+    # Structured JSON access logs for CrowdSec `crowdsecurity/traefik` parser.
+    # Keep safe headers (`User-Agent` needed for scanner/bad-UA detection) while
+    # dropping `Authorization`, `Cookie`, and all other headers by default.
+    accessLog:
+      enabled: true
+      format: json
+      fields:
+        defaultMode: keep
+        headers:
+          defaultMode: drop
+          names:
+            User-Agent: keep
+            Referer: keep
+            Content-Type: keep
+            X-Forwarded-For: keep
+            X-Real-Ip: keep
 
     # Allow slower/larger media uploads (e.g. Fluxer attachments) beyond Traefik v3's 60s default
     additionalArguments:
@@ -57,12 +79,21 @@ spec:
         http:
           middlewares:
             - default-gateway-error-pages-middleware@kubernetescrd
+      # Phase 0/4: TCP entrypoint for Warpgate native SSH (`warpgate.swages.net:2222`,
+      # forwarded via IngressRouteTCP with PROXY Protocol v2 in Phase 4).
+      ssh:
+        port: 2222
+        expose:
+          default: true
+        exposedPort: 2222
+        protocol: TCP
 
     service:
       annotations:
         metallb.io/loadBalancerIPs: 10.59.20.70
       spec:
         type: LoadBalancer
+        externalTrafficPolicy: Local
 
     podSecurityContext:
       fsGroup: 65532

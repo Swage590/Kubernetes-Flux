@@ -1,0 +1,159 @@
+---
+# Declarative Authentik application access-control policy bindings (Phase 0).
+#
+# Closes the default-allow gap where Authentik applications with zero policy
+# bindings allow any authenticated user (including `fluxxer` chat friends and
+# upcoming `guest-users` Warpgate VM friends). Every homelab application is now
+# explicitly scoped to its least-privilege FreeIPA/Authentik group:
+#   - homelab-users:  bookstack, emby, homarr, home-assistant, photoprism,
+#                     swages-forwardauth, windmill
+#   - homelab-admins: hermes, vault
+#   - proxmox-admins: proxmox
+#   - k8s-admins:     k3s
+#   - fluxxer:        fluxer (already bound via Fluxer setup)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authentik-app-policies-blueprint
+  namespace: authentik
+data:
+  app-policies.yaml: |
+    version: 1
+    metadata:
+      name: Homelab Application Access Policies
+      labels:
+        blueprints.goauthentik.io/instantiate: "true"
+    entries:
+      # --- General Homelab Apps (homelab-users) ---
+      - model: authentik_policies.policybinding
+        state: present
+        identifiers:
+          target: !Find [authentik_core.application, [slug, "bookstack"]]
+          group: !Find [authentik_core.group, [name, "homelab-users"]]
+        attrs:
+          order: 0
+          enabled: true
+          negate: false
+          failure_result: false
+          timeout: 30
+
+      - model: authentik_policies.policybinding
+        state: present
+        identifiers:
+          target: !Find [authentik_core.application, [slug, "emby"]]
+          group: !Find [authentik_core.group, [name, "homelab-users"]]
+        attrs:
+          order: 0
+          enabled: true
+          negate: false
+          failure_result: false
+          timeout: 30
+
+      - model: authentik_policies.policybinding
+        state: present
+        identifiers:
+          target: !Find [authentik_core.application, [slug, "homarr"]]
+          group: !Find [authentik_core.group, [name, "homelab-users"]]
+        attrs:
+          order: 0
+          enabled: true
+          negate: false
+          failure_result: false
+          timeout: 30
+
+      - model: authentik_policies.policybinding
+        state: present
+        identifiers:
+          target: !Find [authentik_core.application, [slug, "home-assistant"]]
+          group: !Find [authentik_core.group, [name, "homelab-users"]]
+        attrs:
+          order: 0
+          enabled: true
+          negate: false
+          failure_result: false
+          timeout: 30
+
+      - model: authentik_policies.policybinding
+        state: present
+        identifiers:
+          target: !Find [authentik_core.application, [slug, "photoprism"]]
+          group: !Find [authentik_core.group, [name, "homelab-users"]]
+        attrs:
+          order: 0
+          enabled: true
+          negate: false
+          failure_result: false
+          timeout: 30
+
+      - model: authentik_policies.policybinding
+        state: present
+        identifiers:
+          target: !Find [authentik_core.application, [slug, "swages-forwardauth"]]
+          group: !Find [authentik_core.group, [name, "homelab-users"]]
+        attrs:
+          order: 0
+          enabled: true
+          negate: false
+          failure_result: false
+          timeout: 30
+
+      - model: authentik_policies.policybinding
+        state: present
+        identifiers:
+          target: !Find [authentik_core.application, [slug, "windmill"]]
+          group: !Find [authentik_core.group, [name, "homelab-users"]]
+        attrs:
+          order: 0
+          enabled: true
+          negate: false
+          failure_result: false
+          timeout: 30
+
+      # --- Admin Infrastructure Apps ---
+      - model: authentik_policies.policybinding
+        state: present
+        identifiers:
+          target: !Find [authentik_core.application, [slug, "hermes"]]
+          group: !Find [authentik_core.group, [name, "homelab-admins"]]
+        attrs:
+          order: 0
+          enabled: true
+          negate: false
+          failure_result: false
+          timeout: 30
+
+      - model: authentik_policies.policybinding
+        state: present
+        identifiers:
+          target: !Find [authentik_core.application, [slug, "vault"]]
+          group: !Find [authentik_core.group, [name, "homelab-admins"]]
+        attrs:
+          order: 0
+          enabled: true
+          negate: false
+          failure_result: false
+          timeout: 30
+
+      - model: authentik_policies.policybinding
+        state: present
+        identifiers:
+          target: !Find [authentik_core.application, [slug, "proxmox"]]
+          group: !Find [authentik_core.group, [name, "proxmox-admins"]]
+        attrs:
+          order: 0
+          enabled: true
+          negate: false
+          failure_result: false
+          timeout: 30
+
+      - model: authentik_policies.policybinding
+        state: present
+        identifiers:
+          target: !Find [authentik_core.application, [slug, "k3s"]]
+          group: !Find [authentik_core.group, [name, "k8s-admins"]]
+        attrs:
+          order: 0
+          enabled: true
+          negate: false
+          failure_result: false
+          timeout: 30
