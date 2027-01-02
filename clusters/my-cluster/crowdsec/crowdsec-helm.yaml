@@ -76,7 +76,7 @@ spec:
                   - meta: log_type
                     value: sftpgo_failed_auth
                   - meta: source_ip
-                    expression: "JsonExtract(evt.Parsed.message, 'ip')"
+                    expression: "JsonExtract(evt.Parsed.message, 'client_ip')"
                   - meta: target_user
                     expression: "JsonExtract(evt.Parsed.message, 'username')"
         s02-enrich:
