@@ -120,6 +120,11 @@ resources:
   - sftpgo/sftpgo-storage.yaml
   - sftpgo/sftpgo-deployment.yaml
   - sftpgo/sftpgo-ingress.yaml
+  # syncthing (Hub-and-spoke Desktop/Documents sync over CephFS /sharedrive/Sync)
+  - syncthing/syncthing-namespace.yaml
+  - syncthing/syncthing-storage.yaml
+  - syncthing/syncthing-deployment.yaml
+  - syncthing/syncthing-ingress.yaml
   # themes (CephFS active theme mounts + static asset server)
   - themes/themes-cephfs-mounts.yaml
   - themes/avatars-cephfs-mounts.yaml

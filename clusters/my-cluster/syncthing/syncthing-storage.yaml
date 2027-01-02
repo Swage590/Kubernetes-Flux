@@ -1,0 +1,59 @@
+---
+# Static CephFS mount of `/sharedrive/Sync` for the Syncthing hub.
+# Pod runs as FreeIPA `swage:smb-users` (UID 10000 / GID 10008) with no
+# pod-level fsGroup so kubelet never recursively chmods CephFS.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: syncthing-sync-cephfs-pv
+spec:
+  capacity:
+    storage: 1Ti
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  mountOptions:
+    - noatime
+    - rasize=33554432
+    - wsize=33554432
+  csi:
+    driver: cephfs.csi.ceph.com
+    volumeHandle: 0001-0024-6f1b27de-7ad8-4953-91e0-a8fe3acec547-0000000000000001-syncthing-sync
+    nodeStageSecretRef:
+      name: csi-cephfs-sharedrive-secret
+      namespace: default
+    volumeAttributes:
+      clusterID: "6f1b27de-7ad8-4953-91e0-a8fe3acec547"
+      fsName: "cephfs"
+      staticVolume: "true"
+      rootPath: "/sharedrive/Sync"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: syncthing-sync-cephfs-pvc
+  namespace: syncthing
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 1Ti
+  volumeName: syncthing-sync-cephfs-pv
+---
+# Persistent Ceph RBD storage for Syncthing Device ID, TLS keys, config.xml,
+# and SQLite index DB so the hub identity never changes across pod restarts.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: syncthing-config-pvc
+  namespace: syncthing
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ceph-rbd
+  resources:
+    requests:
+      storage: 2Gi
