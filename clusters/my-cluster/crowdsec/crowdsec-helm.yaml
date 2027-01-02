@@ -1,0 +1,129 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: crowdsec
+  namespace: crowdsec
+spec:
+  interval: 30m
+  url: https://crowdsecurity.github.io/helm-charts
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: crowdsec
+  namespace: crowdsec
+spec:
+  interval: 10m
+  timeout: 10m
+  driftDetection:
+    mode: enabled
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  chart:
+    spec:
+      chart: crowdsec
+      version: "0.24.3"
+      sourceRef:
+        kind: HelmRepository
+        name: crowdsec
+        namespace: crowdsec
+  values:
+    container_runtime: containerd
+
+    secrets:
+      externalSecret:
+        name: crowdsec-auth
+        csLapiSecretKey: csLapiSecret
+        registrationTokenKey: registrationToken
+
+    config:
+      # Never ban internal homelab LAN, WireGuard VPN, or k3s pod/service CIDRs.
+      # Dynamic WAN IP is intentionally NOT allowlisted.
+      parsers:
+        s02-enrich:
+          homelab-lan-whitelist.yaml: |
+            name: homelab/lan-whitelist
+            description: "Whitelist homelab LAN, WireGuard VPN, and k3s CIDRs"
+            whitelist:
+              reason: "Homelab internal RFC1918 networks"
+              ip:
+                - "127.0.0.1"
+                - "::1"
+              cidr:
+                - "10.59.0.0/16"
+                - "10.42.0.0/16"
+                - "10.43.0.0/16"
+      # Allow k3s agents (10.42/16) and LAN Ansible host agents (10.59/16) to
+      # auto-register against LAPI using the Vault-managed registrationToken.
+      config.yaml.local: |
+        api:
+          server:
+            auto_registration:
+              enabled: true
+              token: "${REGISTRATION_TOKEN}"
+              allowed_ranges:
+                - "127.0.0.1/32"
+                - "10.42.0.0/16"
+                - "10.59.0.0/16"
+
+    lapi:
+      enabled: true
+      replicas: 1
+      strategy:
+        type: Recreate
+      envFrom:
+        - secretRef:
+            name: crowdsec-bouncers
+      env:
+        - name: DISABLE_AGENT
+          value: "true"
+        - name: ENROLL_INSTANCE_NAME
+          value: "expedition-k3s"
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+      persistentVolume:
+        data:
+          enabled: true
+          storageClassName: ceph-rbd
+          size: 2Gi
+        config:
+          enabled: true
+          storageClassName: ceph-rbd
+          size: 256Mi
+      # LAN-only MetalLB VIP (10.59.20.73:8080, never port-forwarded externally)
+      # so k3s node & Ubuntu fleet cs-firewall-bouncers and host agents reach
+      # LAPI reliably without DNS bootstrap dependencies.
+      service:
+        type: LoadBalancer
+        annotations:
+          metallb.io/loadBalancerIPs: 10.59.20.73
+
+    agent:
+      enabled: true
+      acquisition:
+        - namespace: default
+          podName: traefik-*
+          program: traefik
+      env:
+        - name: COLLECTIONS
+          value: "crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/base-http-scenarios"
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 384Mi
+
+    appsec:
+      enabled: false

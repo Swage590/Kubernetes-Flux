@@ -1,0 +1,19 @@
+apiVersion: notification.toolkit.fluxcd.io/v1beta3
+kind: Alert
+metadata:
+  name: helm-crowdsec
+  namespace: flux-system
+spec:
+  providerRef:
+    name: discord-flux-chan
+  eventSeverity: info
+  eventSources:
+    - kind: HelmRepository
+      name: crowdsec
+      namespace: crowdsec
+    - kind: HelmChart
+      name: crowdsec-crowdsec
+      namespace: crowdsec
+    - kind: HelmRelease
+      name: crowdsec
+      namespace: crowdsec

@@ -58,6 +58,11 @@ resources:
   - ceph-csi/ceph-csi-rbd.yaml
   - ceph-csi/ceph-csi-repo.yaml
   - ceph-csi/ceph-storageclasses.yaml
+  # crowdsec (Edge IPS LAPI + k3s Traefik log agents)
+  - crowdsec/crowdsec-namespace.yaml
+  - crowdsec/crowdsec-external-secret.yaml
+  - crowdsec/crowdsec-helm.yaml
+  - crowdsec/crowdsec-alerts.yaml
   # external-secrets
   - external-secrets/external-secrets-helm.yaml
   - external-secrets/external-secrets-namespace.yaml
