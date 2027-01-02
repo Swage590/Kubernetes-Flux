@@ -127,6 +127,10 @@ spec:
               value: "preferred_username"
             - name: SFTPGO_HTTPD__BINDINGS__0__OIDC__ROLE_FIELD
               value: "sftpgo_role"
+            # Infer WebClient (user) vs WebAdmin (admin) from the login endpoint so
+            # homelab-admins can sign into both portals with the same Authentik SSO app.
+            - name: SFTPGO_HTTPD__BINDINGS__0__OIDC__IMPLICIT_ROLES
+              value: "true"
             - name: SFTPGO_HTTPD__BINDINGS__0__OIDC__CLIENT_ID
               valueFrom:
                 secretKeyRef:
