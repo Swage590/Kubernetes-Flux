@@ -45,6 +45,24 @@ spec:
       # Never ban internal homelab LAN, WireGuard VPN, or k3s pod/service CIDRs.
       # Dynamic WAN IP is intentionally NOT allowlisted.
       parsers:
+        s01-parse:
+          homelab-warpgate-logs.yaml: |
+            name: homelab/warpgate-logs
+            description: "Parse Warpgate SSH/HTTP failed login attempts"
+            filter: "evt.Parsed.program == 'warpgate'"
+            onsuccess: next_stage
+            grok:
+              pattern: "Recorded failed login attempt ip=%{IP:source_ip} username=%{DATA:username} protocol=%{WORD:protocol} "
+              apply_on: message
+            statics:
+              - meta: service
+                value: warpgate
+              - meta: log_type
+                value: warpgate_failed_auth
+              - meta: source_ip
+                expression: "evt.Parsed.source_ip"
+              - meta: target_user
+                expression: "evt.Parsed.username"
         s02-enrich:
           homelab-lan-whitelist.yaml: |
             name: homelab/lan-whitelist
@@ -60,6 +78,20 @@ spec:
                 - "10.43.0.0/16"
               expression:
                 - "evt.Meta.http_path startsWith '/api/trpc/'"
+      scenarios:
+        homelab-warpgate-bf.yaml: |
+          type: leaky
+          name: homelab/warpgate-bf
+          description: "Detect repeated failed login attempts against Warpgate SSH/HTTP"
+          filter: "evt.Meta.log_type == 'warpgate_failed_auth'"
+          leakspeed: "30s"
+          capacity: 5
+          groupby: evt.Meta.source_ip
+          blackhole: 5m
+          labels:
+            service: warpgate
+            type: bruteforce
+            remediation: true
       # Allow k3s agents (10.42/16) and LAN Ansible host agents (10.59/16) to
       # auto-register against LAPI using the Vault-managed registrationToken.
       config.yaml.local: |
@@ -122,6 +154,9 @@ spec:
         - namespace: default
           podName: traefik-*
           program: traefik
+        - namespace: warpgate
+          podName: warpgate-*
+          program: warpgate
       env:
         - name: COLLECTIONS
           value: "crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/base-http-scenarios"
@@ -134,4 +169,25 @@ spec:
           memory: 384Mi
 
     appsec:
-      enabled: false
+      enabled: true
+      replicas: 1
+      podSecurityContext:
+        appArmorProfile:
+          type: Unconfined
+      acquisitions:
+        - source: appsec
+          listen_addr: "0.0.0.0:7422"
+          path: /
+          appsec_config: crowdsecurity/appsec-default
+          labels:
+            type: appsec
+      env:
+        - name: COLLECTIONS
+          value: "crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules"
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 384Mi

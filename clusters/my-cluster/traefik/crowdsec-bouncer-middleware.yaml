@@ -23,6 +23,10 @@ spec:
       httpTimeoutSeconds: 10
       remediationStatusCode: 403
       streamStartupBlock: false
+      crowdsecAppsecEnabled: true
+      crowdsecAppsecHost: "crowdsec-appsec-service.crowdsec.svc.cluster.local:7422"
+      crowdsecAppsecFailureBlock: false
+      crowdsecAppsecUnreachableBlock: false
       clientTrustedIPs:
         - "127.0.0.1/32"
         - "10.59.0.0/16"
