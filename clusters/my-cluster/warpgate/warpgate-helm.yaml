@@ -47,6 +47,10 @@ spec:
       name: warpgate
 
     podSecurityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
       appArmorProfile:
         type: Unconfined
 
@@ -89,9 +93,9 @@ spec:
       WARPGATE_ENCRYPTION_KEY: "warpgate-secrets/encryption_key"
 
     volumes:
-      - name: vault-ca-cert
+      - name: ca-bundle
         configMap:
-          name: vault-ca-cert
+          name: warpgate-combined-ca-bundle
       - name: warpgate-gitops
         persistentVolumeClaim:
           claimName: warpgate-gitops-cephfs-pvc
@@ -100,12 +104,9 @@ spec:
           claimName: warpgate-backups-cephfs-pvc
 
     volume_mounts:
-      - name: vault-ca-cert
-        mountPath: /certs/vault-ca
-        readOnly: true
-      - name: vault-ca-cert
-        mountPath: /etc/ssl/certs/swage-vault-ca.crt
-        subPath: ca.crt
+      - name: ca-bundle
+        mountPath: /etc/ssl/certs/ca-certificates.crt
+        subPath: ca-certificates.crt
         readOnly: true
       - name: warpgate-gitops
         mountPath: /etc/warpgate/gitops

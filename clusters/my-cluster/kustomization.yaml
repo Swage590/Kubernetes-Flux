@@ -123,6 +123,7 @@ resources:
   - traefik/traefik-helm.yaml
   # warpgate (Web & Native SSH Bastion Portal)
   - warpgate/warpgate-namespace.yaml
+  - warpgate/warpgate-ca-bundle.yaml
   - warpgate/warpgate-external-secret.yaml
   - warpgate/warpgate-cephfs.yaml
   - warpgate/warpgate-helm.yaml
