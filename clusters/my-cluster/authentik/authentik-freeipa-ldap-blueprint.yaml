@@ -102,7 +102,7 @@ data:
           base_dn: "dc=id,dc=swages,dc=net"
           additional_user_dn: "cn=users,cn=accounts"
           additional_group_dn: "cn=groups,cn=accounts"
-          user_object_filter: "(&(objectClass=inetorgperson)(|(memberOf=cn=homelab-users,cn=groups,cn=accounts,dc=id,dc=swages,dc=net)(memberOf=cn=homelab-admins,cn=groups,cn=accounts,dc=id,dc=swages,dc=net)(memberOf=cn=service-accounts,cn=groups,cn=accounts,dc=id,dc=swages,dc=net)))"
+          user_object_filter: "(&(objectClass=inetorgperson)(|(memberOf=cn=homelab-users,cn=groups,cn=accounts,dc=id,dc=swages,dc=net)(memberOf=cn=homelab-admins,cn=groups,cn=accounts,dc=id,dc=swages,dc=net)(memberOf=cn=service-accounts,cn=groups,cn=accounts,dc=id,dc=swages,dc=net)(memberOf=cn=guest-users,cn=groups,cn=accounts,dc=id,dc=swages,dc=net)))"
           group_object_filter: "(&(objectClass=ipausergroup)(!(cn=admins))(!(cn=ipausers))(!(cn=editors))(!(cn=trust admins)))"
           object_uniqueness_field: "ipaUniqueID"
           user_membership_attribute: "distinguishedName"

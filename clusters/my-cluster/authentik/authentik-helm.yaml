@@ -76,6 +76,12 @@ spec:
             secretKeyRef:
               name: authentik-homarr-oidc
               key: client_secret
+        # Warpgate OIDC client secret synced from Vault KV via ESO
+        - name: WARPGATE_OIDC_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: authentik-warpgate-oidc
+              key: client_secret
       volumes:
         - name: theme-active
           persistentVolumeClaim:
@@ -100,6 +106,7 @@ spec:
         - authentik-homarr-oidc-blueprint
         - authentik-k3s-oidc-blueprint
         - authentik-notifications-blueprint
+        - authentik-warpgate-oidc-blueprint
 
     authentik:
       log_level: info

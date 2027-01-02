@@ -35,6 +35,8 @@ resources:
   - authentik/authentik-k3s-oidc-blueprint.yaml
   - authentik/authentik-notifications-external-secret.yaml
   - authentik/authentik-notifications-blueprint.yaml
+  - authentik/authentik-warpgate-oidc-external-secret.yaml
+  - authentik/authentik-warpgate-oidc-blueprint.yaml
   - authentik/k3s-oidc-rbac.yaml
   - authentik/authentik-helm.yaml
   - authentik/authentik-middleware.yaml
