@@ -51,8 +51,9 @@ spec:
               value: "America/New_York"
             - name: SFTPGO_LOG_FILE_PATH
               value: ""
+            # `debug` emits `sender: "connection_failed"` JSON entries with real client IP for CrowdSec
             - name: SFTPGO_LOG_LEVEL
-              value: "info"
+              value: "debug"
             # SQLite state persisted on ceph-rbd PVC
             - name: SFTPGO_DATA_PROVIDER__DRIVER
               value: "sqlite"
@@ -79,6 +80,11 @@ spec:
               value: "/var/lib/sftpgo/id_rsa,/var/lib/sftpgo/id_ecdsa,/var/lib/sftpgo/id_ed25519"
             - name: SFTPGO_SFTPD__ENABLED_SSH_COMMANDS
               value: ""
+            # Strictly Ed25519/publickey-only SFTP (no SSH password or keyboard-interactive auth)
+            - name: SFTPGO_SFTPD__PASSWORD_AUTHENTICATION
+              value: "false"
+            - name: SFTPGO_SFTPD__KEYBOARD_INTERACTIVE_AUTHENTICATION
+              value: "false"
             - name: SFTPGO_COMMON__PROXY_PROTOCOL
               value: "2"
             - name: SFTPGO_COMMON__PROXY_ALLOWED

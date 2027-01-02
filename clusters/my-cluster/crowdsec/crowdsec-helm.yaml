@@ -69,23 +69,16 @@ spec:
             filter: "evt.Parsed.program == 'sftpgo'"
             onsuccess: next_stage
             nodes:
-              - filter: "evt.Parsed.message startsWith '{'"
+              - filter: "evt.Parsed.message startsWith '{' && JsonExtract(evt.Parsed.message, 'sender') == 'connection_failed'"
                 statics:
-                  - parsed: sftpgo_sender
-                    expression: "JsonExtract(evt.Parsed.message, 'sender')"
-                  - parsed: sftpgo_msg
-                    expression: "JsonExtract(evt.Parsed.message, 'message')"
-                nodes:
-                  - grok:
-                      pattern: "(?:authentication failed|login failed|invalid credentials|public key rejected).*?(?:ip|IP|from|remote_addr)[=:\" ]+%{IP:source_ip}"
-                      apply_on: sftpgo_msg
-                    statics:
-                      - meta: service
-                        value: sftpgo
-                      - meta: log_type
-                        value: sftpgo_failed_auth
-                      - meta: source_ip
-                        expression: "evt.Parsed.source_ip"
+                  - meta: service
+                    value: sftpgo
+                  - meta: log_type
+                    value: sftpgo_failed_auth
+                  - meta: source_ip
+                    expression: "JsonExtract(evt.Parsed.message, 'ip')"
+                  - meta: target_user
+                    expression: "JsonExtract(evt.Parsed.message, 'username')"
         s02-enrich:
           homelab-lan-whitelist.yaml: |
             name: homelab/lan-whitelist
