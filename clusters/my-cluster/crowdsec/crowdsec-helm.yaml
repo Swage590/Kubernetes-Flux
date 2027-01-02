@@ -58,6 +58,8 @@ spec:
                 - "10.59.0.0/16"
                 - "10.42.0.0/16"
                 - "10.43.0.0/16"
+              expression:
+                - "evt.Meta.http_path startsWith '/api/trpc/'"
       # Allow k3s agents (10.42/16) and LAN Ansible host agents (10.59/16) to
       # auto-register against LAPI using the Vault-managed registrationToken.
       config.yaml.local: |
@@ -85,8 +87,6 @@ spec:
         - secretRef:
             name: crowdsec-bouncers
       env:
-        - name: DISABLE_AGENT
-          value: "true"
         - name: ENROLL_INSTANCE_NAME
           value: "expedition-k3s"
       resources:
