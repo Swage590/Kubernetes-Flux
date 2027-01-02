@@ -63,6 +63,29 @@ spec:
                 expression: "evt.Parsed.source_ip"
               - meta: target_user
                 expression: "evt.Parsed.username"
+          homelab-sftpgo-logs.yaml: |
+            name: homelab/sftpgo-logs
+            description: "Parse SFTPGo JSON failed SFTP/HTTP login attempts"
+            filter: "evt.Parsed.program == 'sftpgo'"
+            onsuccess: next_stage
+            nodes:
+              - filter: "evt.Parsed.message startsWith '{'"
+                statics:
+                  - parsed: sftpgo_sender
+                    expression: "JsonExtract(evt.Parsed.message, 'sender')"
+                  - parsed: sftpgo_msg
+                    expression: "JsonExtract(evt.Parsed.message, 'message')"
+                nodes:
+                  - grok:
+                      pattern: "(?:authentication failed|login failed|invalid credentials|public key rejected).*?(?:ip|IP|from|remote_addr)[=:\" ]+%{IP:source_ip}"
+                      apply_on: sftpgo_msg
+                    statics:
+                      - meta: service
+                        value: sftpgo
+                      - meta: log_type
+                        value: sftpgo_failed_auth
+                      - meta: source_ip
+                        expression: "evt.Parsed.source_ip"
         s02-enrich:
           homelab-lan-whitelist.yaml: |
             name: homelab/lan-whitelist
@@ -90,6 +113,19 @@ spec:
           blackhole: 5m
           labels:
             service: warpgate
+            type: bruteforce
+            remediation: true
+        homelab-sftpgo-bf.yaml: |
+          type: leaky
+          name: homelab/sftpgo-bf
+          description: "Detect repeated failed login attempts against SFTPGo SFTP/HTTP"
+          filter: "evt.Meta.log_type == 'sftpgo_failed_auth'"
+          leakspeed: "30s"
+          capacity: 5
+          groupby: evt.Meta.source_ip
+          blackhole: 5m
+          labels:
+            service: sftpgo
             type: bruteforce
             remediation: true
       # Allow k3s agents (10.42/16) and LAN Ansible host agents (10.59/16) to
@@ -157,6 +193,9 @@ spec:
         - namespace: warpgate
           podName: warpgate-*
           program: warpgate
+        - namespace: sftpgo
+          podName: sftpgo-*
+          program: sftpgo
       env:
         - name: COLLECTIONS
           value: "crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/base-http-scenarios"

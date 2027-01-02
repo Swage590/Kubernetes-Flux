@@ -82,6 +82,12 @@ spec:
             secretKeyRef:
               name: authentik-warpgate-oidc
               key: client_secret
+        # SFTPGo OIDC client secret synced from Vault KV via ESO
+        - name: SFTPGO_OIDC_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: authentik-sftpgo-oidc
+              key: client_secret
       volumes:
         - name: theme-active
           persistentVolumeClaim:
@@ -106,6 +112,7 @@ spec:
         - authentik-homarr-oidc-blueprint
         - authentik-k3s-oidc-blueprint
         - authentik-notifications-blueprint
+        - authentik-sftpgo-oidc-blueprint
         - authentik-warpgate-oidc-blueprint
 
     authentik:

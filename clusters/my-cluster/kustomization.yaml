@@ -35,6 +35,8 @@ resources:
   - authentik/authentik-k3s-oidc-blueprint.yaml
   - authentik/authentik-notifications-external-secret.yaml
   - authentik/authentik-notifications-blueprint.yaml
+  - authentik/authentik-sftpgo-oidc-external-secret.yaml
+  - authentik/authentik-sftpgo-oidc-blueprint.yaml
   - authentik/authentik-warpgate-oidc-external-secret.yaml
   - authentik/authentik-warpgate-oidc-blueprint.yaml
   - authentik/k3s-oidc-rbac.yaml
@@ -112,6 +114,12 @@ resources:
   - windmill/windmill-external-secret.yaml
   - windmill/windmill-obsidian-storage.yaml
   - windmill/windmill-helm.yaml
+  # sftpgo (Public SFTP :2022 + Web UI files.swages.net over CephFS /sharedrive)
+  - sftpgo/sftpgo-namespace.yaml
+  - sftpgo/sftpgo-external-secret.yaml
+  - sftpgo/sftpgo-storage.yaml
+  - sftpgo/sftpgo-deployment.yaml
+  - sftpgo/sftpgo-ingress.yaml
   # themes (CephFS active theme mounts + static asset server)
   - themes/themes-cephfs-mounts.yaml
   - themes/avatars-cephfs-mounts.yaml

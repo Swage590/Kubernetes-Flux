@@ -1,0 +1,59 @@
+---
+# Static CephFS mount of the full `/sharedrive` root for SFTPGo.
+# Runs under FreeIPA `swage:smb-users` (UID 10000 / GID 10008) with no fsGroup
+# on the pod so kubelet never recursively chmods the 391 GB CephFS share.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: sftpgo-sharedrive-cephfs-pv
+spec:
+  capacity:
+    storage: 10Ti
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  mountOptions:
+    - noatime
+    - rasize=33554432
+    - wsize=33554432
+  csi:
+    driver: cephfs.csi.ceph.com
+    volumeHandle: 0001-0024-6f1b27de-7ad8-4953-91e0-a8fe3acec547-0000000000000001-sftpgo-sharedrive
+    nodeStageSecretRef:
+      name: csi-cephfs-sharedrive-secret
+      namespace: default
+    volumeAttributes:
+      clusterID: "6f1b27de-7ad8-4953-91e0-a8fe3acec547"
+      fsName: "cephfs"
+      staticVolume: "true"
+      rootPath: "/sharedrive"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sftpgo-sharedrive-cephfs-pvc
+  namespace: sftpgo
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 10Ti
+  volumeName: sftpgo-sharedrive-cephfs-pv
+---
+# Persistent Ceph RBD storage for SFTPGo SQLite DB and SSH host keys
+# (so phone SFTP clients never see host-key changes across pod restarts).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sftpgo-data-pvc
+  namespace: sftpgo
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ceph-rbd
+  resources:
+    requests:
+      storage: 2Gi
