@@ -1,7 +1,8 @@
 ---
-# Daily online SQLite backup of Warpgate's `/data/db` to static CephFS
-# `/sharedrive/Backups/warpgate/` (7-day retention). Co-locates via podAffinity
-# with the Warpgate pod so the RWO ceph-rbd volume can be mounted read-only.
+# Daily online SQLite backup of Warpgate's `/data/db/db.sqlite3` to static
+# CephFS `/sharedrive/Backups/warpgate/` (7-day retention). Co-locates via
+# podAffinity with the Warpgate pod on the same node so SQLite WAL `.backup`
+# can acquire a shared read lock cleanly against the RWO ceph-rbd volume.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -39,14 +40,13 @@ spec:
                 - |
                   TS="$(date -u +%Y%m%d-%H%M%S)"
                   OUT="/backups/warpgate-db-${TS}.sqlite3"
-                  sqlite3 /data/db ".timeout 10000" ".backup '${OUT}'"
+                  sqlite3 /data/db/db.sqlite3 ".timeout 10000" ".backup '${OUT}'"
                   gzip -f "${OUT}"
                   find /backups -name 'warpgate-db-*.sqlite3.gz' -mtime +7 -delete
                   ls -lh /backups/warpgate-db-*.sqlite3.gz | tail -n 5
               volumeMounts:
                 - name: data
                   mountPath: /data
-                  readOnly: true
                 - name: backups
                   mountPath: /backups
           volumes:
