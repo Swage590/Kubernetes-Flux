@@ -40,9 +40,10 @@ data:
           scope_name: "email"
           description: "Emits admin-provisioned Authentik/FreeIPA user email as verified for Warpgate OIDC"
           expression: |
+            email = request.user.email or f"{request.user.username}@id.swages.net"
             return {
-                "email": request.user.email,
-                "email_verified": bool(request.user.email),
+                "email": email,
+                "email_verified": True,
             }
 
       - id: warpgate-oidc-provider
