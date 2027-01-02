@@ -172,6 +172,15 @@ data:
       - model: authentik_core.application
         state: present
         identifiers:
+          slug: "warpgate"
+        attrs:
+          name: "Warpgate"
+          meta_icon: "https://warpgate.swages.net/@warpgate/assets/favicon.svg"
+          meta_launch_url: "https://warpgate.swages.net"
+          meta_description: "Web & Native SSH Bastion Portal"
+      - model: authentik_core.application
+        state: present
+        identifiers:
           slug: "windmill"
         attrs:
           name: "Windmill"
