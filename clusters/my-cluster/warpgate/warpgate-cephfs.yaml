@@ -1,0 +1,77 @@
+---
+# Static CephFS mount of `/sharedrive/Lab/warpgate` (read-only into Warpgate
+# for Option B2 native GitOps sync of Terraform-generated targets.yaml).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: warpgate-gitops-cephfs-pv
+spec:
+  capacity:
+    storage: 1Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  csi:
+    driver: cephfs.csi.ceph.com
+    volumeHandle: 0001-0024-6f1b27de-7ad8-4953-91e0-a8fe3acec547-0000000000000001-warpgate-gitops
+    nodeStageSecretRef:
+      name: csi-cephfs-sharedrive-secret
+      namespace: default
+    volumeAttributes:
+      clusterID: "6f1b27de-7ad8-4953-91e0-a8fe3acec547"
+      fsName: "cephfs"
+      staticVolume: "true"
+      rootPath: "/sharedrive/Lab/warpgate"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: warpgate-gitops-cephfs-pvc
+  namespace: warpgate
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 1Gi
+  volumeName: warpgate-gitops-cephfs-pv
+---
+# Static CephFS mount of `/sharedrive/Backups/warpgate` for daily SQLite backups.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: warpgate-backups-cephfs-pv
+spec:
+  capacity:
+    storage: 10Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  csi:
+    driver: cephfs.csi.ceph.com
+    volumeHandle: 0001-0024-6f1b27de-7ad8-4953-91e0-a8fe3acec547-0000000000000001-warpgate-backups
+    nodeStageSecretRef:
+      name: csi-cephfs-sharedrive-secret
+      namespace: default
+    volumeAttributes:
+      clusterID: "6f1b27de-7ad8-4953-91e0-a8fe3acec547"
+      fsName: "cephfs"
+      staticVolume: "true"
+      rootPath: "/sharedrive/Backups/warpgate"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: warpgate-backups-cephfs-pvc
+  namespace: warpgate
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 10Gi
+  volumeName: warpgate-backups-cephfs-pv

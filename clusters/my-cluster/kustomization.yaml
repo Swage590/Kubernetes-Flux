@@ -121,3 +121,10 @@ resources:
   - traefik/error-pages.yaml
   - traefik/tlsstore.yaml
   - traefik/traefik-helm.yaml
+  # warpgate (Web & Native SSH Bastion Portal)
+  - warpgate/warpgate-namespace.yaml
+  - warpgate/warpgate-external-secret.yaml
+  - warpgate/warpgate-cephfs.yaml
+  - warpgate/warpgate-helm.yaml
+  - warpgate/warpgate-ingress.yaml
+  - warpgate/warpgate-alerts.yaml

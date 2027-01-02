@@ -1,0 +1,58 @@
+---
+# Internal TLS transport between Traefik and Warpgate's :8888 HTTPS listener
+# (external edge TLS on warpgate.swages.net uses Let's Encrypt swages-net-tls).
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: warpgate-transport
+  namespace: warpgate
+spec:
+  insecureSkipVerify: true
+---
+# Public HTTPS / WebSocket Ingress for Warpgate Web UI & Browser SSH Terminal
+# Protected by Traefik's global `websecure` CrowdSec HTTP bouncer middleware.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: warpgate-ingress
+  namespace: warpgate
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    gatus.home-operations.com/endpoint: |
+      name: Warpgate
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: warpgate.swages.net
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: warpgate
+                port:
+                  name: http
+  tls:
+    - hosts:
+        - warpgate.swages.net
+---
+# Native SSH TCP route on `warpgate.swages.net:2222` (10.59.20.70:2222)
+# Protected at kernel L3/L4 by k3s node CrowdSec `cs-firewall-bouncer` (forward
+# hook), passing real client IPs to Warpgate via PROXY Protocol v2.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRouteTCP
+metadata:
+  name: warpgate-ssh
+  namespace: warpgate
+spec:
+  entryPoints:
+    - ssh
+  routes:
+    - match: HostSNI(`*`)
+      services:
+        - name: warpgate
+          port: 2222
+          proxyProtocol:
+            version: 2
