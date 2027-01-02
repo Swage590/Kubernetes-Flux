@@ -1,0 +1,17 @@
+---
+# Internal TLS certificate for Warpgate's :8888 HTTPS listener issued by
+# Vault PKI (`ClusterIssuer/vault-pki` -> `*.swage`). Auto-renewed by
+# cert-manager and seeded to `/data/tls.{certificate,key}.pem` via
+# `tls_cert_secret: warpgate-tls`.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: warpgate-tls
+  namespace: warpgate
+spec:
+  secretName: warpgate-tls
+  issuerRef:
+    name: vault-pki
+    kind: ClusterIssuer
+  dnsNames:
+    - warpgate.swage

@@ -74,6 +74,7 @@ spec:
               storage: 10Gi
 
     config_env_var_replace: "WARPGATE_OIDC_CLIENT_SECRET"
+    tls_cert_secret: "warpgate-tls"
 
     setup:
       enabled: true
@@ -135,10 +136,6 @@ spec:
       database_url: "sqlite:/data/db"
       external_host: "warpgate.swages.net"
 
-      recordings:
-        enable: true
-        path: /data/recordings
-
       http:
         listen: "[::]:8888"
         certificate: /data/tls.certificate.pem
@@ -155,15 +152,11 @@ spec:
         - name: authentik
           label: "Authentik SSO"
           auto_create_users: true
-          bootstrap_claim: preferred_username
           default_credential_policy:
             http:
               - sso
             ssh:
               - web
-          admin_role_mappings:
-            homelab-admins:
-              - "warpgate:admin"
           provider:
             type: custom
             client_id: "warpgate-oidc"
@@ -176,3 +169,5 @@ spec:
               - warpgate
             roles_claim: warpgate_roles
             admin_roles_claim: warpgate_roles
+            admin_role_mappings:
+              homelab-admins: "warpgate:admin"
