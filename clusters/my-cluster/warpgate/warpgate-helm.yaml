@@ -138,6 +138,7 @@ spec:
 
       http:
         listen: "[::]:8888"
+        external_port: 443
         certificate: /data/tls.certificate.pem
         key: /data/tls.key.pem
         trust_x_forwarded_headers: true
@@ -145,6 +146,7 @@ spec:
       ssh:
         enable: true
         listen: "[::]:2222"
+        external_port: 2222
         proxy_protocol: true
         host_key_verification: prompt
 
