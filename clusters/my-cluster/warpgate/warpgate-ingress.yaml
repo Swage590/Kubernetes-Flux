@@ -21,6 +21,7 @@ metadata:
     traefik.ingress.kubernetes.io/router.tls: "true"
     gatus.home-operations.com/endpoint: |
       name: Warpgate
+      url: https://warpgate.swages.net/@warpgate/api/info
 spec:
   ingressClassName: traefik
   rules:

@@ -129,4 +129,5 @@ resources:
   - warpgate/warpgate-cephfs.yaml
   - warpgate/warpgate-helm.yaml
   - warpgate/warpgate-ingress.yaml
+  - warpgate/warpgate-backup-cronjob.yaml
   - warpgate/warpgate-alerts.yaml
